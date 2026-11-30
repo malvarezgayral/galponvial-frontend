@@ -39,6 +39,7 @@ const Navbar = () => {
     { name: "Mis Recordatorios", href: "/mis-recordatorios" },
     { name: "Notificaciones", href: ROUTES.notificaciones, roles: ["admin", "superadmin"] },
     { name: "Privado", href: ROUTES.privado, roles: ["admin", "superadmin"] },
+    { name: "Gestión", href: ROUTES.gestion, roles: ["admin", "superadmin"] },
     { name: "Usuarios", href: ROUTES.usuarios, roles: ["admin", "superadmin"], requiresUsuariosAccess: true },
   ];
 
