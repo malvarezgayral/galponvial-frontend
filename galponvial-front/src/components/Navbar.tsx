@@ -14,13 +14,14 @@ interface NavItem {
   modulo?: string;
   onlyScoped?: boolean;
   requiresUsuariosAccess?: boolean;
+  requiresGestion?: boolean;
   roles?: string[];
 }
 
 const Navbar = () => {
   const navigate = useNavigate();
   const { selfLogout, isLoading, user } = useAppStore();
-  const { hasFullAccess, canAccessUsuarios, canReadModulo } = useAdminPermissions();
+  const { hasFullAccess, canAccessUsuarios, canReadModulo, canAccessGestion } = useAdminPermissions();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const esAdmin = user?.rol === 'admin' || user?.rol === 'superadmin';
   const { conteo } = useNoLeidas(esAdmin);
@@ -39,7 +40,7 @@ const Navbar = () => {
     { name: "Mis Recordatorios", href: "/mis-recordatorios" },
     { name: "Notificaciones", href: ROUTES.notificaciones, roles: ["admin", "superadmin"] },
     { name: "Privado", href: ROUTES.privado, roles: ["admin", "superadmin"] },
-    { name: "Gestión", href: ROUTES.gestion, roles: ["admin", "superadmin"] },
+    { name: "Gestión", href: ROUTES.gestion, roles: ["admin", "superadmin"], requiresGestion: true },
     { name: "Usuarios", href: ROUTES.usuarios, roles: ["admin", "superadmin"], requiresUsuariosAccess: true },
   ];
 
@@ -86,6 +87,7 @@ const Navbar = () => {
             .filter((link) => !link.modulo || canReadModulo(link.modulo))
             .filter((link) => !link.onlyScoped || !hasFullAccess())
             .filter((link) => !link.requiresUsuariosAccess || canAccessUsuarios())
+            .filter((link) => !link.requiresGestion || canAccessGestion())
             .map((link) => (
               <li
                 key={link.name}

@@ -16,6 +16,7 @@ import PersonalProtectedRoute from "./components/PersonalProtectedRoute";
 import { MainLayout } from "./layouts/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
+import GestionProtectedRoute from "./components/GestionProtectedRoute";
 import ModuloProtectedRoute from "./components/ModuloProtectedRoute";
 import AlmacenPage from "../features/almacen/pages/AlmacenPage";
 import ArticuloDetallesPage from "../features/almacen/pages/ArticuloDetallesPage";
@@ -83,7 +84,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.documentacionPersonal, element: <PersonalProtectedRoute><DocumentacionPersonalPage /></PersonalProtectedRoute> },
      { path: ROUTES.notificaciones, element: <AdminProtectedRoute><NotificacionesPage /></AdminProtectedRoute> },
       { path: ROUTES.privado, element: <AdminProtectedRoute><PrivadoPage /></AdminProtectedRoute> },
-      { path: ROUTES.gestion, element: <AdminProtectedRoute><GestionPage /></AdminProtectedRoute> },
+      { path: ROUTES.gestion, element: <GestionProtectedRoute><GestionPage /></GestionProtectedRoute> },
     ],
   },
 ]);
