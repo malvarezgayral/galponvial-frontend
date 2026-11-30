@@ -14,6 +14,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "chats", label: "Chats" },
   { key: "combustible", label: "Combustible" },
   { key: "compras", label: "Compras" },
+  { key: "gestion", label: "Gestión" },
   { key: "incidentes", label: "Incidentes" },
   { key: "lubricentro", label: "Lubricentro" },
   { key: "privada", label: "Mensajes Privados" },
@@ -73,6 +74,9 @@ export default function NotificacionesPage() {
         case "compras":
         case "proveedores":
           return acceso;
+        case "gestion":
+          // Sin comodín: superadmin (ya devolvió true arriba) o quien tenga gestion:read
+          return hasPermission("gestion:read");
         case "recordatorio":
           return true;
         case "privada":
