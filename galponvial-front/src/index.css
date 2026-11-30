@@ -45,6 +45,8 @@
 }
 
   .navbar-link {
-    @apply text-[var(--color-navbar-text)] text-[20px] font-bold transition-all duration-300 ease-in-out hover:text-[var(--color-navbar-hover)] hover:scale-105 block w-full text-center px-2;
+    @apply text-[var(--color-navbar-text)] font-bold transition-all duration-300 ease-in-out hover:text-[var(--color-navbar-hover)] hover:scale-105 block w-full text-center px-2;
+    font-size: clamp(14px, calc(2vw - 8px), 20px);
+    white-space: nowrap;
   }
 }
