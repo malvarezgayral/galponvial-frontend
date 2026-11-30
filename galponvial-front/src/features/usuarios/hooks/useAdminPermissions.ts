@@ -125,6 +125,17 @@ export const useAdminPermissions = () => {
     },
 
     /**
+     * Gestión: superadmin siempre; admin solo con gestion:read asignado.
+     * all:read y all:write NO valen como comodín.
+     */
+    canAccessGestion: () => {
+      if (!user) return false;
+      if (user.rol === 'superadmin') return true;
+      if (user.rol !== 'admin') return false;
+      return nombresPermisos().includes('gestion:read');
+    },
+
+    /**
      * Acceso por modulo. Solo restringe a admin y superadmin; user conserva
      * el comportamiento anterior (lo decide el backend). all:read y all:write
      * valen como comodin; en escritura Lubricentro queda afuera (pide su fila).
