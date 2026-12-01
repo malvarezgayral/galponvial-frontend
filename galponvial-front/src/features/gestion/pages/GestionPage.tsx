@@ -2,6 +2,7 @@
 // Gestión: trabajos realizados con fotos, videos, PDF y ubicación en Google Maps.
 // Solo entran el super admin y quien tenga gestion:read (lo controla también el back).
 // Editar: los dos. Eliminar trabajos y quitar archivos: solo el super admin.
+// Vistas: Nuevo trabajo (formulario), Listado de Trabajos e Historial de Trabajos (con filtros).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   crearTrabajo,
@@ -14,6 +15,8 @@ import {
   type TrabajoGestion,
 } from "../services/gestionService";
 import { useAdminPermissions } from "@/features/usuarios/hooks/useAdminPermissions";
+import HistorialTrabajos from "../components/HistorialTrabajos";
+import { FILTROS_VACIOS, type FiltrosHistorial } from "../utils/filtros";
 import { achicarFoto } from "../utils/imagen";
 import { enlaceGoogleMaps, puntoDesdeTexto, textoPunto, type Punto } from "../utils/ubicacion";
 
@@ -98,6 +101,9 @@ export default function GestionPage() {
   const cargadoEn = useRef(0);
 
   const [abierto, setAbierto] = useState(false);
+  // Con el formulario cerrado: false = Listado, true = Historial (con filtros)
+  const [historial, setHistorial] = useState(false);
+  const [filtros, setFiltros] = useState<FiltrosHistorial>(FILTROS_VACIOS);
   const [titulo, setTitulo] = useState("");
   const [fecha, setFecha] = useState(hoy());
   const [descripcion, setDescripcion] = useState("");
@@ -201,6 +207,15 @@ export default function GestionPage() {
   const verListado = () => {
     limpiarFormulario();
     setAbierto(false);
+    setHistorial(false);
+  };
+
+  const verHistorial = () => {
+    limpiarFormulario();
+    setAbierto(false);
+    setHistorial(true);
+    setExito(null);
+    setConfirmarBorrar(null);
   };
 
   const alternarQuitar = (id: number) => {
@@ -426,6 +441,117 @@ export default function GestionPage() {
         );
       });
 
+  // Tarjeta completa de un trabajo (Listado e Historial), con Editar y Eliminar según el permiso
+  const tarjeta = (t: TrabajoGestion) => (
+    <div key={t.id} className="bg-white rounded-xl shadow border border-gray-200 p-5 sm:p-6">
+      <div className="flex flex-wrap justify-between items-start gap-3">
+        <p className="text-[#0062e3] font-bold text-lg break-words min-w-0">{t.titulo}</p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => abrirEdicion(t)}
+            disabled={borrando}
+            className="bg-white text-[#0062e3] border-2 border-[#0062e3] hover:bg-blue-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
+          >
+            Editar
+          </button>
+          {esSuper && (
+            <button
+              type="button"
+              onClick={() => {
+                setErrorBorrar(null);
+                setConfirmarBorrar(t.id);
+              }}
+              disabled={borrando}
+              className="bg-white text-red-700 border-2 border-red-600 hover:bg-red-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
+            >
+              Eliminar
+            </button>
+          )}
+        </div>
+      </div>
+      {confirmarBorrar === t.id && (
+        <div className="mt-3 bg-red-50 border-2 border-red-500 rounded-lg p-4">
+          <p className="font-bold text-red-800 break-words">¿Eliminar "{t.titulo}"?</p>
+          <p className="text-sm text-red-700 mt-1">
+            Se borran el trabajo y {t.archivos.length === 1 ? "su archivo" : `sus ${t.archivos.length} archivos`}. No se puede deshacer desde la página.
+          </p>
+          {errorBorrar && <p className="text-sm text-red-700 font-bold mt-2">{errorBorrar}</p>}
+          <div className="flex flex-wrap gap-3 mt-3">
+            <button
+              type="button"
+              disabled={borrando}
+              onClick={() => setConfirmarBorrar(null)}
+              className="bg-gray-400 hover:bg-gray-500 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={borrando}
+              onClick={() => void eliminar(t)}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
+            >
+              {borrando ? "Eliminando…" : "Eliminar"}
+            </button>
+          </div>
+        </div>
+      )}
+      {t.descripcion && <p className="text-[15px] text-gray-800 mt-1 whitespace-pre-line">{t.descripcion}</p>}
+      <div className="flex flex-wrap gap-3 mt-3">
+        {t.archivos
+          .filter((a) => a.tipo === "foto")
+          .map((a) => (
+            <a key={a.id} href={urlArchivo(a)} target="_blank" rel="noreferrer" title={a.nombreOriginal}>
+              <img src={urlArchivo(a)} alt={a.nombreOriginal} loading="lazy" className="w-40 h-28 object-cover rounded-lg hover:opacity-90" />
+            </a>
+          ))}
+        {t.archivos
+          .filter((a) => a.tipo === "video")
+          .map((a) => (
+            <video key={a.id} src={urlArchivo(a)} controls preload="metadata" playsInline className="w-64 h-36 rounded-lg bg-black" />
+          ))}
+      </div>
+      {t.archivos.some((a) => a.tipo === "pdf") && (
+        <div className="flex flex-wrap gap-2 mt-3">
+          {t.archivos
+            .filter((a) => a.tipo === "pdf")
+            .map((a) => (
+              <a
+                key={a.id}
+                href={urlArchivo(a)}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+              >
+                <span className="font-bold text-red-700">PDF</span> {a.nombreOriginal}
+              </a>
+            ))}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 items-center text-sm text-gray-500 mt-3">
+        <a
+          href={enlaceGoogleMaps({ lat: t.lat, lng: t.lng })}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-1 text-[#0062e3] font-bold underline"
+        >
+          {PIN} Ver en Google Maps
+        </a>
+        <span>Trabajo del {fechaAR(t.fechaTrabajo)}</span>
+        <span>
+          Cargado por {t.creadoPorNombre} · {fechaHoraAR(t.created_at)}
+        </span>
+        <span>{cantidades(t)}</span>
+        {t.editadoPorNombre && t.editadoAt && (
+          <span>
+            Editado por {t.editadoPorNombre} · {fechaHoraAR(t.editadoAt)}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       <div>
@@ -443,9 +569,17 @@ export default function GestionPage() {
             type="button"
             onClick={verListado}
             disabled={guardando}
-            className={`${botonVista} ${!abierto ? botonActivo : ""}`}
+            className={`${botonVista} ${!abierto && !historial ? botonActivo : ""}`}
           >
             Listado de Trabajos
+          </button>
+          <button
+            type="button"
+            onClick={verHistorial}
+            disabled={guardando}
+            className={`${botonVista} ${!abierto && historial ? botonActivo : ""}`}
+          >
+            Historial de Trabajos
           </button>
         </div>
       </div>
@@ -660,116 +794,10 @@ export default function GestionPage() {
         <div className="bg-white rounded-xl shadow border border-gray-200 p-6 text-gray-400 text-sm">
           Todavía no hay trabajos cargados.
         </div>
+      ) : historial ? (
+        <HistorialTrabajos trabajos={trabajos} filtros={filtros} setFiltros={setFiltros} renderTrabajo={tarjeta} />
       ) : (
-        trabajos.map((t) => (
-          <div key={t.id} className="bg-white rounded-xl shadow border border-gray-200 p-5 sm:p-6">
-            <div className="flex flex-wrap justify-between items-start gap-3">
-              <p className="text-[#0062e3] font-bold text-lg break-words min-w-0">{t.titulo}</p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => abrirEdicion(t)}
-                  disabled={borrando}
-                  className="bg-white text-[#0062e3] border-2 border-[#0062e3] hover:bg-blue-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
-                >
-                  Editar
-                </button>
-                {esSuper && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setErrorBorrar(null);
-                      setConfirmarBorrar(t.id);
-                    }}
-                    disabled={borrando}
-                    className="bg-white text-red-700 border-2 border-red-600 hover:bg-red-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
-                  >
-                    Eliminar
-                  </button>
-                )}
-              </div>
-            </div>
-            {confirmarBorrar === t.id && (
-              <div className="mt-3 bg-red-50 border-2 border-red-500 rounded-lg p-4">
-                <p className="font-bold text-red-800 break-words">¿Eliminar "{t.titulo}"?</p>
-                <p className="text-sm text-red-700 mt-1">
-                  Se borran el trabajo y {t.archivos.length === 1 ? "su archivo" : `sus ${t.archivos.length} archivos`}. No se puede deshacer desde la página.
-                </p>
-                {errorBorrar && <p className="text-sm text-red-700 font-bold mt-2">{errorBorrar}</p>}
-                <div className="flex flex-wrap gap-3 mt-3">
-                  <button
-                    type="button"
-                    disabled={borrando}
-                    onClick={() => setConfirmarBorrar(null)}
-                    className="bg-gray-400 hover:bg-gray-500 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    disabled={borrando}
-                    onClick={() => void eliminar(t)}
-                    className="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
-                  >
-                    {borrando ? "Eliminando…" : "Eliminar"}
-                  </button>
-                </div>
-              </div>
-            )}
-            {t.descripcion && <p className="text-[15px] text-gray-800 mt-1 whitespace-pre-line">{t.descripcion}</p>}
-            <div className="flex flex-wrap gap-3 mt-3">
-              {t.archivos
-                .filter((a) => a.tipo === "foto")
-                .map((a) => (
-                  <a key={a.id} href={urlArchivo(a)} target="_blank" rel="noreferrer" title={a.nombreOriginal}>
-                    <img src={urlArchivo(a)} alt={a.nombreOriginal} loading="lazy" className="w-40 h-28 object-cover rounded-lg hover:opacity-90" />
-                  </a>
-                ))}
-              {t.archivos
-                .filter((a) => a.tipo === "video")
-                .map((a) => (
-                  <video key={a.id} src={urlArchivo(a)} controls preload="metadata" playsInline className="w-64 h-36 rounded-lg bg-black" />
-                ))}
-            </div>
-            {t.archivos.some((a) => a.tipo === "pdf") && (
-              <div className="flex flex-wrap gap-2 mt-3">
-                {t.archivos
-                  .filter((a) => a.tipo === "pdf")
-                  .map((a) => (
-                    <a
-                      key={a.id}
-                      href={urlArchivo(a)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
-                    >
-                      <span className="font-bold text-red-700">PDF</span> {a.nombreOriginal}
-                    </a>
-                  ))}
-              </div>
-            )}
-            <div className="flex flex-wrap gap-x-4 gap-y-1 items-center text-sm text-gray-500 mt-3">
-              <a
-                href={enlaceGoogleMaps({ lat: t.lat, lng: t.lng })}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1 text-[#0062e3] font-bold underline"
-              >
-                {PIN} Ver en Google Maps
-              </a>
-              <span>Trabajo del {fechaAR(t.fechaTrabajo)}</span>
-              <span>
-                Cargado por {t.creadoPorNombre} · {fechaHoraAR(t.created_at)}
-              </span>
-              <span>{cantidades(t)}</span>
-              {t.editadoPorNombre && t.editadoAt && (
-                <span>
-                  Editado por {t.editadoPorNombre} · {fechaHoraAR(t.editadoAt)}
-                </span>
-              )}
-            </div>
-          </div>
-        ))
+        trabajos.map(tarjeta)
       )}
     </div>
   );
