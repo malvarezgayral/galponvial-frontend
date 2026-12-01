@@ -22,6 +22,8 @@ export interface TrabajoGestion {
   lng: number;
   creadoPorNombre: string;
   created_at: string;
+  editadoPorNombre?: string | null;
+  editadoAt?: string | null;
   archivos: ArchivoGestion[];
 }
 
@@ -47,10 +49,7 @@ export async function listarTrabajos(): Promise<TrabajoGestion[]> {
   return data;
 }
 
-export async function crearTrabajo(
-  t: NuevoTrabajo,
-  onProgreso?: (porcentaje: number) => void,
-): Promise<{ id: number }> {
+function armarFormulario(t: NuevoTrabajo): FormData {
   const fd = new FormData();
   fd.append("titulo", t.titulo);
   fd.append("descripcion", t.descripcion);
@@ -60,15 +59,53 @@ export async function crearTrabajo(
   t.fotos.forEach((f) => fd.append("fotos", f, f.name));
   t.videos.forEach((f) => fd.append("videos", f, f.name));
   t.pdfs.forEach((f) => fd.append("pdfs", f, f.name));
-  // El cliente manda JSON por defecto: con ese encabezado axios convertiría el
-  // formulario en texto. Con multipart/form-data el navegador arma el envío.
-  const { data } = await apiClient.post<{ id: number }>("/gestion/trabajos", fd, {
+  return fd;
+}
+
+// El cliente manda JSON por defecto: con ese encabezado axios convertiría el
+// formulario en texto. Con multipart/form-data el navegador arma el envío.
+function opcionesSubida(onProgreso?: (porcentaje: number) => void) {
+  return {
     headers: { "Content-Type": "multipart/form-data" },
-    onUploadProgress: (e) => {
+    onUploadProgress: (e: { loaded: number; total?: number }) => {
       if (onProgreso && e.total) onProgreso(Math.round((e.loaded * 100) / e.total));
     },
-  });
+  };
+}
+
+export async function crearTrabajo(
+  t: NuevoTrabajo,
+  onProgreso?: (porcentaje: number) => void,
+): Promise<{ id: number }> {
+  const { data } = await apiClient.post<{ id: number }>(
+    "/gestion/trabajos",
+    armarFormulario(t),
+    opcionesSubida(onProgreso),
+  );
   return data;
+}
+
+// Editar: los archivos de t son los nuevos; quitar son ids de archivos ya
+// guardados (solo el super admin; el back lo controla).
+export async function editarTrabajo(
+  id: number,
+  t: NuevoTrabajo,
+  quitar: number[],
+  onProgreso?: (porcentaje: number) => void,
+): Promise<{ id: number }> {
+  const fd = armarFormulario(t);
+  if (quitar.length > 0) fd.append("quitar", quitar.join(","));
+  const { data } = await apiClient.patch<{ id: number }>(
+    `/gestion/trabajos/${id}`,
+    fd,
+    opcionesSubida(onProgreso),
+  );
+  return data;
+}
+
+// Eliminar: solo el super admin (el back lo controla)
+export async function eliminarTrabajo(id: number): Promise<void> {
+  await apiClient.delete(`/gestion/trabajos/${id}`);
 }
 
 // Mensaje claro a partir de un error del back
