@@ -73,15 +73,16 @@ function opcionesSubida(onProgreso?: (porcentaje: number) => void) {
   };
 }
 
+// proximoId: al pasar un próximo trabajo a realizado (el back lo quita de Próximos
+// y le suma sus fotos y PDF)
 export async function crearTrabajo(
   t: NuevoTrabajo,
   onProgreso?: (porcentaje: number) => void,
+  proximoId?: number,
 ): Promise<{ id: number }> {
-  const { data } = await apiClient.post<{ id: number }>(
-    "/gestion/trabajos",
-    armarFormulario(t),
-    opcionesSubida(onProgreso),
-  );
+  const fd = armarFormulario(t);
+  if (proximoId) fd.append("proximoId", String(proximoId));
+  const { data } = await apiClient.post<{ id: number }>("/gestion/trabajos", fd, opcionesSubida(onProgreso));
   return data;
 }
 
@@ -106,6 +107,85 @@ export async function editarTrabajo(
 // Eliminar: solo el super admin (el back lo controla)
 export async function eliminarTrabajo(id: number): Promise<void> {
   await apiClient.delete(`/gestion/trabajos/${id}`);
+}
+
+// ---- Próximos Trabajos ----
+
+export type Prioridad = "alta" | "media" | "baja";
+export type EstadoProximo = "pendiente" | "en_curso";
+
+export interface ProximoGestion {
+  id: number;
+  titulo: string;
+  descripcion: string | null;
+  prioridad: Prioridad;
+  fechaPrevista: string | null; // YYYY-MM-DD
+  estado: EstadoProximo;
+  lat: number | null;
+  lng: number | null;
+  creadoPorNombre: string;
+  created_at: string;
+  editadoPorNombre?: string | null;
+  editadoAt?: string | null;
+  archivos: ArchivoGestion[]; // solo fotos y PDF
+}
+
+export interface NuevoProximo {
+  titulo: string;
+  descripcion: string;
+  prioridad: Prioridad;
+  fechaPrevista: string; // "" = sin fecha
+  estado: EstadoProximo;
+  lat: number | null;
+  lng: number | null;
+  fotos: File[];
+  pdfs: File[];
+}
+
+function formularioProximo(p: NuevoProximo): FormData {
+  const fd = new FormData();
+  fd.append("titulo", p.titulo);
+  fd.append("descripcion", p.descripcion);
+  fd.append("prioridad", p.prioridad);
+  fd.append("fechaPrevista", p.fechaPrevista);
+  fd.append("estado", p.estado);
+  if (p.lat !== null && p.lng !== null) {
+    fd.append("lat", String(p.lat));
+    fd.append("lng", String(p.lng));
+  }
+  p.fotos.forEach((f) => fd.append("fotos", f, f.name));
+  p.pdfs.forEach((f) => fd.append("pdfs", f, f.name));
+  return fd;
+}
+
+export async function listarProximos(): Promise<ProximoGestion[]> {
+  const { data } = await apiClient.get<ProximoGestion[]>("/gestion/proximos");
+  return data;
+}
+
+export async function crearProximo(
+  p: NuevoProximo,
+  onProgreso?: (porcentaje: number) => void,
+): Promise<{ id: number }> {
+  const { data } = await apiClient.post<{ id: number }>("/gestion/proximos", formularioProximo(p), opcionesSubida(onProgreso));
+  return data;
+}
+
+export async function editarProximo(
+  id: number,
+  p: NuevoProximo,
+  quitar: number[],
+  onProgreso?: (porcentaje: number) => void,
+): Promise<{ id: number }> {
+  const fd = formularioProximo(p);
+  if (quitar.length > 0) fd.append("quitar", quitar.join(","));
+  const { data } = await apiClient.patch<{ id: number }>(`/gestion/proximos/${id}`, fd, opcionesSubida(onProgreso));
+  return data;
+}
+
+// Solo el super admin (el back lo controla)
+export async function eliminarProximo(id: number): Promise<void> {
+  await apiClient.delete(`/gestion/proximos/${id}`);
 }
 
 // Mensaje claro a partir de un error del back

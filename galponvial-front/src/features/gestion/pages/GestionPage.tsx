@@ -2,7 +2,8 @@
 // Gestión: trabajos realizados con fotos, videos, PDF y ubicación en Google Maps.
 // Solo entran el super admin y quien tenga gestion:read (lo controla también el back).
 // Editar: los dos. Eliminar trabajos y quitar archivos: solo el super admin.
-// Vistas: Nuevo trabajo (formulario), Listado de Trabajos e Historial de Trabajos (con filtros).
+// Vistas: Nuevo trabajo (formulario), Listado de Trabajos, Historial de Trabajos (con filtros)
+// y Próximos Trabajos (pendientes; "Pasar a realizado" abre el formulario con sus datos).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   crearTrabajo,
@@ -11,11 +12,13 @@ import {
   listarTrabajos,
   mensajeDeError,
   urlArchivo,
+  type ProximoGestion,
   type TipoArchivo,
   type TrabajoGestion,
 } from "../services/gestionService";
 import { useAdminPermissions } from "@/features/usuarios/hooks/useAdminPermissions";
 import HistorialTrabajos from "../components/HistorialTrabajos";
+import ProximosTrabajos from "../components/ProximosTrabajos";
 import { FILTROS_VACIOS, type FiltrosHistorial } from "../utils/filtros";
 import { achicarFoto } from "../utils/imagen";
 import { enlaceGoogleMaps, puntoDesdeTexto, textoPunto, type Punto } from "../utils/ubicacion";
@@ -101,8 +104,10 @@ export default function GestionPage() {
   const cargadoEn = useRef(0);
 
   const [abierto, setAbierto] = useState(false);
-  // Con el formulario cerrado: false = Listado, true = Historial (con filtros)
-  const [historial, setHistorial] = useState(false);
+  // Lo que se ve con el formulario cerrado
+  const [vista, setVista] = useState<"listado" | "historial" | "proximos">("listado");
+  // Próximo trabajo que se está pasando a realizado (null = trabajo nuevo común)
+  const [desdeProximo, setDesdeProximo] = useState<ProximoGestion | null>(null);
   const [filtros, setFiltros] = useState<FiltrosHistorial>(FILTROS_VACIOS);
   const [titulo, setTitulo] = useState("");
   const [fecha, setFecha] = useState(hoy());
@@ -132,6 +137,10 @@ export default function GestionPage() {
   // Archivos ya guardados del trabajo en edición que se conservan
   const guardados = (tipo: TipoArchivo) =>
     (editando?.archivos ?? []).filter((a) => a.tipo === tipo && !quitarIds.includes(a.id));
+
+  // Para los límites: lo ya guardado más lo que se suma desde el próximo trabajo
+  const yaHay = (tipo: TipoArchivo) =>
+    guardados(tipo).length + (desdeProximo?.archivos ?? []).filter((a) => a.tipo === tipo).length;
 
   const recargar = useCallback(async () => {
     setErrorLista(null);
@@ -182,6 +191,7 @@ export default function GestionPage() {
     setProgreso(0);
     setEditando(null);
     setQuitarIds([]);
+    setDesdeProximo(null);
   };
 
   const abrirNuevo = () => {
@@ -207,15 +217,36 @@ export default function GestionPage() {
   const verListado = () => {
     limpiarFormulario();
     setAbierto(false);
-    setHistorial(false);
+    setVista("listado");
   };
 
   const verHistorial = () => {
     limpiarFormulario();
     setAbierto(false);
-    setHistorial(true);
+    setVista("historial");
     setExito(null);
     setConfirmarBorrar(null);
+  };
+
+  const verProximos = () => {
+    limpiarFormulario();
+    setAbierto(false);
+    setVista("proximos");
+    setExito(null);
+    setConfirmarBorrar(null);
+  };
+
+  // "Pasar a realizado": el formulario de Nuevo trabajo con los datos del próximo
+  const abrirDesdeProximo = (p: ProximoGestion) => {
+    limpiarFormulario();
+    setExito(null);
+    setConfirmarBorrar(null);
+    setDesdeProximo(p);
+    setTitulo(p.titulo);
+    setDescripcion(p.descripcion ?? "");
+    if (p.lat !== null && p.lng !== null) setPunto({ lat: p.lat, lng: p.lng });
+    setAbierto(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const alternarQuitar = (id: number) => {
@@ -284,7 +315,7 @@ export default function GestionPage() {
   const agregarFotos = async (lista: FileList | null) => {
     if (!lista?.length) return;
     setErrorForm(null);
-    if (fotos.length + guardados("foto").length + lista.length > MAX_FOTOS) {
+    if (fotos.length + yaHay("foto") + lista.length > MAX_FOTOS) {
       setErrorForm(`Hasta ${MAX_FOTOS} fotos por trabajo.`);
       return;
     }
@@ -351,7 +382,13 @@ export default function GestionPage() {
     if (!fecha) return setErrorForm("Completá la fecha del trabajo.");
     if (!punto) return setErrorForm("Marcá la ubicación: tocá \"Usar mi ubicación\" o pegá el enlace de Google Maps.");
     if (fotos.length + guardados("foto").length === 0) {
-      return setErrorForm(editando ? "El trabajo tiene que tener al menos una foto." : "Agregá al menos una foto.");
+      return setErrorForm(
+        editando
+          ? "El trabajo tiene que tener al menos una foto."
+          : desdeProximo
+            ? "Agregá al menos una foto de cómo quedó."
+            : "Agregá al menos una foto.",
+      );
     }
     const datos = {
       titulo: t,
@@ -369,14 +406,19 @@ export default function GestionPage() {
       if (editando) {
         await editarTrabajo(editando.id, datos, quitarIds, setProgreso);
       } else {
-        await crearTrabajo(datos, setProgreso);
+        await crearTrabajo(datos, setProgreso, desdeProximo?.id);
       }
       const eraEdicion = editando !== null;
+      const eraProximo = desdeProximo !== null;
       limpiarFormulario();
       setAbierto(false);
+      if (eraProximo) setVista("listado");
       setExito(
-        (eraEdicion ? "Cambios guardados." : "Trabajo guardado.") +
-          " Se avisó al super admin y a María José en Notificaciones › Gestión.",
+        (eraEdicion
+          ? "Cambios guardados."
+          : eraProximo
+            ? "Trabajo guardado como realizado y quitado de Próximos Trabajos."
+            : "Trabajo guardado.") + " Se avisó al super admin y a María José en Notificaciones › Gestión.",
       );
       await recargar();
     } catch (e) {
@@ -561,7 +603,7 @@ export default function GestionPage() {
             type="button"
             onClick={abrirNuevo}
             disabled={guardando}
-            className={`${botonVista} ${abierto && !editando ? botonActivo : ""}`}
+            className={`${botonVista} ${abierto && !editando && !desdeProximo ? botonActivo : ""}`}
           >
             + Nuevo trabajo
           </button>
@@ -569,7 +611,7 @@ export default function GestionPage() {
             type="button"
             onClick={verListado}
             disabled={guardando}
-            className={`${botonVista} ${!abierto && !historial ? botonActivo : ""}`}
+            className={`${botonVista} ${!abierto && vista === "listado" ? botonActivo : ""}`}
           >
             Listado de Trabajos
           </button>
@@ -577,9 +619,17 @@ export default function GestionPage() {
             type="button"
             onClick={verHistorial}
             disabled={guardando}
-            className={`${botonVista} ${!abierto && historial ? botonActivo : ""}`}
+            className={`${botonVista} ${!abierto && vista === "historial" ? botonActivo : ""}`}
           >
             Historial de Trabajos
+          </button>
+          <button
+            type="button"
+            onClick={verProximos}
+            disabled={guardando}
+            className={`${botonVista} ${!abierto && vista === "proximos" ? botonActivo : ""}`}
+          >
+            Próximos Trabajos
           </button>
         </div>
       </div>
@@ -593,8 +643,20 @@ export default function GestionPage() {
       {abierto && (
         <div className="bg-white rounded-xl shadow border-2 border-[#0062e3] p-5 sm:p-6">
           <p className="text-xl font-bold text-gray-900 mb-4 break-words">
-            {editando ? `Editar trabajo: ${editando.titulo}` : "Nuevo trabajo"}
+            {editando
+              ? `Editar trabajo: ${editando.titulo}`
+              : desdeProximo
+                ? `Pasar a realizado: ${desdeProximo.titulo}`
+                : "Nuevo trabajo"}
           </p>
+          {desdeProximo && (
+            <p className="mb-4 bg-emerald-50 border border-emerald-500 text-emerald-900 rounded-lg px-3 py-2 text-sm">
+              Revisá los datos, poné la fecha en que se hizo y agregá las fotos de cómo quedó.
+              {desdeProximo.archivos.length > 0 &&
+                ` Se suman ${desdeProximo.archivos.length === 1 ? "el archivo" : `los ${desdeProximo.archivos.length} archivos`} del próximo trabajo, con el nombre "Antes - …".`}
+              {" "}Al guardar, sale de Próximos Trabajos.
+            </p>
+          )}
           {editando && !esSuper && (
             <p className="mb-4 bg-blue-50 border border-blue-300 text-blue-900 rounded-lg px-3 py-2 text-sm">
               Podés cambiar los datos y agregar archivos. Para quitar un archivo, pedíselo al super admin.
@@ -702,7 +764,7 @@ export default function GestionPage() {
                 hidden
                 disabled={ocupado}
                 onChange={(e) => {
-                  agregarArchivos(e.target.files, videos, setVideos, MAX_VIDEOS, MAX_VIDEO_BYTES, (f) => f.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(f.name), "videos", guardados("video").length);
+                  agregarArchivos(e.target.files, videos, setVideos, MAX_VIDEOS, MAX_VIDEO_BYTES, (f) => f.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(f.name), "videos", yaHay("video"));
                   e.target.value = "";
                 }}
               />
@@ -731,7 +793,7 @@ export default function GestionPage() {
                 hidden
                 disabled={ocupado}
                 onChange={(e) => {
-                  agregarArchivos(e.target.files, pdfs, setPdfs, MAX_PDFS, MAX_PDF_BYTES, (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name), "PDF", guardados("pdf").length);
+                  agregarArchivos(e.target.files, pdfs, setPdfs, MAX_PDFS, MAX_PDF_BYTES, (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name), "PDF", yaHay("pdf"));
                   e.target.value = "";
                 }}
               />
@@ -780,17 +842,19 @@ export default function GestionPage() {
               onClick={() => void guardar()}
               className="bg-[#0062e3] hover:bg-[#0050b8] text-white font-bold px-5 py-2.5 rounded-lg disabled:opacity-50"
             >
-              {guardando ? "Guardando…" : editando ? "Guardar cambios" : "Guardar trabajo"}
+              {guardando ? "Guardando…" : editando ? "Guardar cambios" : desdeProximo ? "Guardar como realizado" : "Guardar trabajo"}
             </button>
           </div>
         </div>
       )}
 
-      {abierto ? null : cargando ? (
+      {abierto ? null : vista === "proximos" ? (
+        <ProximosTrabajos esSuper={esSuper} onRealizar={abrirDesdeProximo} />
+      ) : cargando ? (
         <p className="text-gray-400 text-sm">Cargando trabajos…</p>
       ) : errorLista ? (
         <p className="text-red-500 text-sm">{errorLista}</p>
-      ) : historial ? (
+      ) : vista === "historial" ? (
         <HistorialTrabajos trabajos={trabajos} filtros={filtros} setFiltros={setFiltros} renderTrabajo={tarjeta} />
       ) : trabajos.length === 0 ? (
         <div className="bg-white rounded-xl shadow border border-gray-200 p-6 text-gray-400 text-sm">
