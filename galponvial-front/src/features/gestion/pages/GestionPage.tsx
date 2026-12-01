@@ -790,12 +790,12 @@ export default function GestionPage() {
         <p className="text-gray-400 text-sm">Cargando trabajos…</p>
       ) : errorLista ? (
         <p className="text-red-500 text-sm">{errorLista}</p>
+      ) : historial ? (
+        <HistorialTrabajos trabajos={trabajos} filtros={filtros} setFiltros={setFiltros} renderTrabajo={tarjeta} />
       ) : trabajos.length === 0 ? (
         <div className="bg-white rounded-xl shadow border border-gray-200 p-6 text-gray-400 text-sm">
           Todavía no hay trabajos cargados.
         </div>
-      ) : historial ? (
-        <HistorialTrabajos trabajos={trabajos} filtros={filtros} setFiltros={setFiltros} renderTrabajo={tarjeta} />
       ) : (
         trabajos.map(tarjeta)
       )}

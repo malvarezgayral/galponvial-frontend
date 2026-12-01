@@ -197,59 +197,61 @@ export default function HistorialTrabajos({ trabajos, filtros, setFiltros, rende
           : `${trabajos.length} ${trabajos.length === 1 ? "trabajo" : "trabajos"} en total`}
       </p>
 
-      {resultado.length === 0 ? (
-        <div className="bg-white rounded-xl shadow border border-gray-200 p-6 text-gray-500 text-sm">
-          {trabajos.length === 0 ? "Todavía no hay trabajos cargados." : "No hay trabajos con esos filtros."}
+      {/* La tabla se ve siempre, aunque todavía no haya trabajos */}
+      <div className="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
+        <div className="hidden sm:grid grid-cols-[110px_minmax(0,1fr)_180px_160px_70px] gap-3 px-4 py-2 text-sm font-bold text-gray-600 border-b border-gray-200 bg-gray-50">
+          <span>Fecha</span>
+          <span>Trabajo realizado</span>
+          <span>Cargado por</span>
+          <span>Archivos</span>
+          <span>Mapa</span>
         </div>
-      ) : (
-        <div className="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
-          <div className="hidden sm:grid grid-cols-[110px_minmax(0,1fr)_180px_160px_70px] gap-3 px-4 py-2 text-sm font-bold text-gray-600 border-b border-gray-200 bg-gray-50">
-            <span>Fecha</span>
-            <span>Trabajo realizado</span>
-            <span>Cargado por</span>
-            <span>Archivos</span>
-            <span>Mapa</span>
-          </div>
-          {resultado.map((t) => {
-            const abierto = abiertoId === t.id;
-            return (
-              <div key={t.id} className="border-b border-gray-200 last:border-b-0">
-                <div
-                  role="button"
-                  tabIndex={0}
-                  aria-expanded={abierto}
-                  onClick={() => setAbiertoId(abierto ? null : t.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setAbiertoId(abierto ? null : t.id);
-                    }
-                  }}
-                  className={`grid grid-cols-1 sm:grid-cols-[110px_minmax(0,1fr)_180px_160px_70px] gap-x-3 gap-y-0.5 px-4 py-3 text-[15px] cursor-pointer hover:bg-blue-50 ${abierto ? "bg-blue-50" : ""}`}
+        {resultado.length === 0 && (
+          <p className="px-4 py-6 text-sm text-gray-500">
+            {trabajos.length === 0
+              ? "Todavía no hay trabajos cargados. Cuando se cargue el primero, va a aparecer acá."
+              : "No hay trabajos con esos filtros."}
+          </p>
+        )}
+        {resultado.map((t) => {
+          const abierto = abiertoId === t.id;
+          return (
+            <div key={t.id} className="border-b border-gray-200 last:border-b-0">
+              <div
+                role="button"
+                tabIndex={0}
+                aria-expanded={abierto}
+                onClick={() => setAbiertoId(abierto ? null : t.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setAbiertoId(abierto ? null : t.id);
+                  }
+                }}
+                className={`grid grid-cols-1 sm:grid-cols-[110px_minmax(0,1fr)_180px_160px_70px] gap-x-3 gap-y-0.5 px-4 py-3 text-[15px] cursor-pointer hover:bg-blue-50 ${abierto ? "bg-blue-50" : ""}`}
+              >
+                <span className="text-gray-700">{fechaAR(t.fechaTrabajo)}</span>
+                <span className="text-[#0062e3] font-bold break-words min-w-0">
+                  {abierto ? "▾ " : "▸ "}
+                  {t.titulo}
+                </span>
+                <span className="text-gray-700 text-sm sm:text-[15px]">{t.creadoPorNombre}</span>
+                <span className="text-gray-700 text-sm sm:text-[15px]">{archivosTexto(t)}</span>
+                <a
+                  href={enlaceGoogleMaps({ lat: t.lat, lng: t.lng })}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-[#0062e3] font-bold underline text-sm"
                 >
-                  <span className="text-gray-700">{fechaAR(t.fechaTrabajo)}</span>
-                  <span className="text-[#0062e3] font-bold break-words min-w-0">
-                    {abierto ? "▾ " : "▸ "}
-                    {t.titulo}
-                  </span>
-                  <span className="text-gray-700 text-sm sm:text-[15px]">{t.creadoPorNombre}</span>
-                  <span className="text-gray-700 text-sm sm:text-[15px]">{archivosTexto(t)}</span>
-                  <a
-                    href={enlaceGoogleMaps({ lat: t.lat, lng: t.lng })}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="text-[#0062e3] font-bold underline text-sm"
-                  >
-                    Ver
-                  </a>
-                </div>
-                {abierto && <div className="px-3 pb-3 bg-blue-50">{renderTrabajo(t)}</div>}
+                  Ver
+                </a>
               </div>
-            );
-          })}
-        </div>
-      )}
+              {abierto && <div className="px-3 pb-3 bg-blue-50">{renderTrabajo(t)}</div>}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
