@@ -1,14 +1,19 @@
 // src/features/gestion/pages/GestionPage.tsx
 // Gestión: trabajos realizados con fotos, videos, PDF y ubicación en Google Maps.
 // Solo entran el super admin y quien tenga gestion:read (lo controla también el back).
+// Editar: los dos. Eliminar trabajos y quitar archivos: solo el super admin.
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   crearTrabajo,
+  editarTrabajo,
+  eliminarTrabajo,
   listarTrabajos,
   mensajeDeError,
   urlArchivo,
+  type TipoArchivo,
   type TrabajoGestion,
 } from "../services/gestionService";
+import { useAdminPermissions } from "@/features/usuarios/hooks/useAdminPermissions";
 import { achicarFoto } from "../utils/imagen";
 import { enlaceGoogleMaps, puntoDesdeTexto, textoPunto, type Punto } from "../utils/ubicacion";
 
@@ -85,6 +90,8 @@ const PIN = (
 );
 
 export default function GestionPage() {
+  const { isSuperAdmin } = useAdminPermissions();
+  const esSuper = isSuperAdmin();
   const [trabajos, setTrabajos] = useState<TrabajoGestion[]>([]);
   const [cargando, setCargando] = useState(true);
   const [errorLista, setErrorLista] = useState<string | null>(null);
@@ -107,6 +114,18 @@ export default function GestionPage() {
   const [guardando, setGuardando] = useState(false);
   const [progreso, setProgreso] = useState(0);
   const [exito, setExito] = useState<string | null>(null);
+
+  // Edición: el trabajo que se edita y los archivos guardados que se van a quitar
+  const [editando, setEditando] = useState<TrabajoGestion | null>(null);
+  const [quitarIds, setQuitarIds] = useState<number[]>([]);
+  // Eliminar: id del trabajo con la confirmación abierta
+  const [confirmarBorrar, setConfirmarBorrar] = useState<number | null>(null);
+  const [borrando, setBorrando] = useState(false);
+  const [errorBorrar, setErrorBorrar] = useState<string | null>(null);
+
+  // Archivos ya guardados del trabajo en edición que se conservan
+  const guardados = (tipo: TipoArchivo) =>
+    (editando?.archivos ?? []).filter((a) => a.tipo === tipo && !quitarIds.includes(a.id));
 
   const recargar = useCallback(async () => {
     setErrorLista(null);
@@ -155,6 +174,53 @@ export default function GestionPage() {
     setPdfs([]);
     setErrorForm(null);
     setProgreso(0);
+    setEditando(null);
+    setQuitarIds([]);
+  };
+
+  const abrirNuevo = () => {
+    limpiarFormulario();
+    setExito(null);
+    setConfirmarBorrar(null);
+    setAbierto(true);
+  };
+
+  const abrirEdicion = (t: TrabajoGestion) => {
+    limpiarFormulario();
+    setExito(null);
+    setConfirmarBorrar(null);
+    setEditando(t);
+    setTitulo(t.titulo);
+    setFecha(t.fechaTrabajo.slice(0, 10));
+    setDescripcion(t.descripcion ?? "");
+    setPunto({ lat: t.lat, lng: t.lng });
+    setAbierto(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const verListado = () => {
+    limpiarFormulario();
+    setAbierto(false);
+  };
+
+  const alternarQuitar = (id: number) => {
+    setErrorForm(null);
+    setQuitarIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const eliminar = async (t: TrabajoGestion) => {
+    setErrorBorrar(null);
+    setBorrando(true);
+    try {
+      await eliminarTrabajo(t.id);
+      setConfirmarBorrar(null);
+      setExito(`Trabajo "${t.titulo}" eliminado. Se avisó al super admin y a María José en Notificaciones › Gestión.`);
+      await recargar();
+    } catch (e) {
+      setErrorBorrar(mensajeDeError(e, "No se pudo eliminar el trabajo."));
+    } finally {
+      setBorrando(false);
+    }
   };
 
   const usarMiUbicacion = () => {
@@ -203,7 +269,7 @@ export default function GestionPage() {
   const agregarFotos = async (lista: FileList | null) => {
     if (!lista?.length) return;
     setErrorForm(null);
-    if (fotos.length + lista.length > MAX_FOTOS) {
+    if (fotos.length + guardados("foto").length + lista.length > MAX_FOTOS) {
       setErrorForm(`Hasta ${MAX_FOTOS} fotos por trabajo.`);
       return;
     }
@@ -230,11 +296,12 @@ export default function GestionPage() {
     maxBytes: number,
     tipoOk: (f: File) => boolean,
     que: string,
+    yaGuardados: number,
   ) => {
     if (!lista?.length) return;
     setErrorForm(null);
     const archivos = Array.from(lista);
-    if (actuales.length + archivos.length > max) {
+    if (actuales.length + yaGuardados + archivos.length > max) {
       setErrorForm(`Hasta ${max} ${que} por trabajo.`);
       return;
     }
@@ -268,29 +335,37 @@ export default function GestionPage() {
     if (!t) return setErrorForm("Completá el trabajo realizado.");
     if (!fecha) return setErrorForm("Completá la fecha del trabajo.");
     if (!punto) return setErrorForm("Marcá la ubicación: tocá \"Usar mi ubicación\" o pegá el enlace de Google Maps.");
-    if (fotos.length === 0) return setErrorForm("Agregá al menos una foto.");
+    if (fotos.length + guardados("foto").length === 0) {
+      return setErrorForm(editando ? "El trabajo tiene que tener al menos una foto." : "Agregá al menos una foto.");
+    }
+    const datos = {
+      titulo: t,
+      descripcion: descripcion.trim(),
+      fechaTrabajo: fecha,
+      lat: punto.lat,
+      lng: punto.lng,
+      fotos: fotos.map((a) => a.file),
+      videos: videos.map((a) => a.file),
+      pdfs: pdfs.map((a) => a.file),
+    };
     setGuardando(true);
     setProgreso(0);
     try {
-      await crearTrabajo(
-        {
-          titulo: t,
-          descripcion: descripcion.trim(),
-          fechaTrabajo: fecha,
-          lat: punto.lat,
-          lng: punto.lng,
-          fotos: fotos.map((a) => a.file),
-          videos: videos.map((a) => a.file),
-          pdfs: pdfs.map((a) => a.file),
-        },
-        setProgreso,
-      );
+      if (editando) {
+        await editarTrabajo(editando.id, datos, quitarIds, setProgreso);
+      } else {
+        await crearTrabajo(datos, setProgreso);
+      }
+      const eraEdicion = editando !== null;
       limpiarFormulario();
       setAbierto(false);
-      setExito("Trabajo guardado. Se avisó al super admin y a María José en Notificaciones › Gestión.");
+      setExito(
+        (eraEdicion ? "Cambios guardados." : "Trabajo guardado.") +
+          " Se avisó al super admin y a María José en Notificaciones › Gestión.",
+      );
       await recargar();
     } catch (e) {
-      setErrorForm(mensajeDeError(e, "No se pudo guardar el trabajo."));
+      setErrorForm(mensajeDeError(e, editando ? "No se pudieron guardar los cambios." : "No se pudo guardar el trabajo."));
     } finally {
       setGuardando(false);
     }
@@ -304,25 +379,75 @@ export default function GestionPage() {
   const cajaAdjuntos = "border-2 border-dashed border-gray-400 rounded-xl p-3 flex flex-wrap gap-3 items-center bg-gray-50";
   const botonAgregar =
     "w-24 h-20 border-2 border-dashed border-[#0062e3] rounded-lg text-[#0062e3] font-bold text-sm flex items-center justify-center text-center bg-white cursor-pointer hover:bg-blue-50";
+  const botonVista =
+    "bg-[#0062e3] hover:bg-[#0050b8] text-white font-bold px-5 py-2.5 rounded-lg disabled:opacity-50";
+  const botonActivo = "ring-2 ring-offset-2 ring-[#0050b8]";
   const cruz =
     "absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-5 h-5 text-xs font-bold flex items-center justify-center";
 
+  // Archivos ya guardados del trabajo en edición. El super admin puede marcarlos
+  // para quitar (✕) y desmarcarlos (↺); se quitan recién al guardar.
+  const mostrarGuardados = (tipo: TipoArchivo) =>
+    (editando?.archivos ?? [])
+      .filter((a) => a.tipo === tipo)
+      .map((a) => {
+        const sale = quitarIds.includes(a.id);
+        const atenuado = sale ? "opacity-40" : "";
+        return (
+          <div key={`g-${a.id}`} className="relative" title={a.nombreOriginal}>
+            {tipo === "foto" && (
+              <img src={urlArchivo(a)} alt={a.nombreOriginal} className={`w-24 h-20 object-cover rounded-lg ${atenuado}`} />
+            )}
+            {tipo === "video" && (
+              <video src={urlArchivo(a)} muted preload="metadata" className={`w-24 h-20 object-cover rounded-lg bg-gray-800 ${atenuado}`} />
+            )}
+            {tipo === "pdf" && (
+              <div className={`bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm max-w-[220px] ${atenuado}`}>
+                <span className="font-bold text-red-700">PDF</span> <span className="break-all">{a.nombreOriginal}</span>
+              </div>
+            )}
+            {sale && (
+              <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-white/70 text-xs font-bold text-red-700">
+                Se quita
+              </span>
+            )}
+            {esSuper && (
+              <button
+                type="button"
+                title={sale ? "No quitar" : "Quitar al guardar"}
+                className={sale ? cruz.replace("bg-red-600", "bg-gray-600") : cruz}
+                onClick={() => alternarQuitar(a.id)}
+                disabled={guardando}
+              >
+                {sale ? "↺" : "✕"}
+              </button>
+            )}
+          </div>
+        );
+      });
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-3">
+      <div>
         <h1 className="text-3xl font-bold text-gray-900">Gestión · Trabajos realizados</h1>
-        {!abierto && (
+        <div className="flex flex-wrap gap-3 mt-4">
           <button
             type="button"
-            onClick={() => {
-              setExito(null);
-              setAbierto(true);
-            }}
-            className="bg-[#0062e3] hover:bg-[#0050b8] text-white font-bold px-5 py-2.5 rounded-lg"
+            onClick={abrirNuevo}
+            disabled={guardando}
+            className={`${botonVista} ${abierto && !editando ? botonActivo : ""}`}
           >
             + Nuevo trabajo
           </button>
-        )}
+          <button
+            type="button"
+            onClick={verListado}
+            disabled={guardando}
+            className={`${botonVista} ${!abierto ? botonActivo : ""}`}
+          >
+            Listado de Trabajos
+          </button>
+        </div>
       </div>
 
       {exito && (
@@ -333,6 +458,14 @@ export default function GestionPage() {
 
       {abierto && (
         <div className="bg-white rounded-xl shadow border-2 border-[#0062e3] p-5 sm:p-6">
+          <p className="text-xl font-bold text-gray-900 mb-4 break-words">
+            {editando ? `Editar trabajo: ${editando.titulo}` : "Nuevo trabajo"}
+          </p>
+          {editando && !esSuper && (
+            <p className="mb-4 bg-blue-50 border border-blue-300 text-blue-900 rounded-lg px-3 py-2 text-sm">
+              Podés cambiar los datos y agregar archivos. Para quitar un archivo, pedíselo al super admin.
+            </p>
+          )}
           <div className="flex flex-col sm:flex-row sm:gap-4">
             <div className="sm:flex-[3]">
               <label className={etiqueta} htmlFor="g-titulo">Trabajo realizado</label>
@@ -412,6 +545,7 @@ export default function GestionPage() {
                 }}
               />
             </label>
+            {mostrarGuardados("foto")}
             {fotos.map((a) => (
               <div key={a.clave} className="relative">
                 <img src={a.vista} alt={a.file.name} className="w-24 h-20 object-cover rounded-lg" />
@@ -434,11 +568,12 @@ export default function GestionPage() {
                 hidden
                 disabled={ocupado}
                 onChange={(e) => {
-                  agregarArchivos(e.target.files, videos, setVideos, MAX_VIDEOS, MAX_VIDEO_BYTES, (f) => f.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(f.name), "videos");
+                  agregarArchivos(e.target.files, videos, setVideos, MAX_VIDEOS, MAX_VIDEO_BYTES, (f) => f.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(f.name), "videos", guardados("video").length);
                   e.target.value = "";
                 }}
               />
             </label>
+            {mostrarGuardados("video")}
             {videos.map((a) => (
               <div key={a.clave} className="relative">
                 <video src={a.vista} muted preload="metadata" className="w-24 h-20 object-cover rounded-lg bg-gray-800" />
@@ -462,11 +597,12 @@ export default function GestionPage() {
                 hidden
                 disabled={ocupado}
                 onChange={(e) => {
-                  agregarArchivos(e.target.files, pdfs, setPdfs, MAX_PDFS, MAX_PDF_BYTES, (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name), "PDF");
+                  agregarArchivos(e.target.files, pdfs, setPdfs, MAX_PDFS, MAX_PDF_BYTES, (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name), "PDF", guardados("pdf").length);
                   e.target.value = "";
                 }}
               />
             </label>
+            {mostrarGuardados("pdf")}
             {pdfs.map((a) => (
               <div key={a.clave} className="relative bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm max-w-[220px]">
                 <span className="font-bold text-red-700">PDF</span> <span className="break-all">{a.file.name}</span>
@@ -510,13 +646,13 @@ export default function GestionPage() {
               onClick={() => void guardar()}
               className="bg-[#0062e3] hover:bg-[#0050b8] text-white font-bold px-5 py-2.5 rounded-lg disabled:opacity-50"
             >
-              {guardando ? "Guardando…" : "Guardar trabajo"}
+              {guardando ? "Guardando…" : editando ? "Guardar cambios" : "Guardar trabajo"}
             </button>
           </div>
         </div>
       )}
 
-      {cargando ? (
+      {abierto ? null : cargando ? (
         <p className="text-gray-400 text-sm">Cargando trabajos…</p>
       ) : errorLista ? (
         <p className="text-red-500 text-sm">{errorLista}</p>
@@ -527,7 +663,59 @@ export default function GestionPage() {
       ) : (
         trabajos.map((t) => (
           <div key={t.id} className="bg-white rounded-xl shadow border border-gray-200 p-5 sm:p-6">
-            <p className="text-[#0062e3] font-bold text-lg">{t.titulo}</p>
+            <div className="flex flex-wrap justify-between items-start gap-3">
+              <p className="text-[#0062e3] font-bold text-lg break-words min-w-0">{t.titulo}</p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => abrirEdicion(t)}
+                  disabled={borrando}
+                  className="bg-white text-[#0062e3] border-2 border-[#0062e3] hover:bg-blue-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
+                >
+                  Editar
+                </button>
+                {esSuper && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorBorrar(null);
+                      setConfirmarBorrar(t.id);
+                    }}
+                    disabled={borrando}
+                    className="bg-white text-red-700 border-2 border-red-600 hover:bg-red-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
+                  >
+                    Eliminar
+                  </button>
+                )}
+              </div>
+            </div>
+            {confirmarBorrar === t.id && (
+              <div className="mt-3 bg-red-50 border-2 border-red-500 rounded-lg p-4">
+                <p className="font-bold text-red-800 break-words">¿Eliminar "{t.titulo}"?</p>
+                <p className="text-sm text-red-700 mt-1">
+                  Se borran el trabajo y {t.archivos.length === 1 ? "su archivo" : `sus ${t.archivos.length} archivos`}. No se puede deshacer desde la página.
+                </p>
+                {errorBorrar && <p className="text-sm text-red-700 font-bold mt-2">{errorBorrar}</p>}
+                <div className="flex flex-wrap gap-3 mt-3">
+                  <button
+                    type="button"
+                    disabled={borrando}
+                    onClick={() => setConfirmarBorrar(null)}
+                    className="bg-gray-400 hover:bg-gray-500 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={borrando}
+                    onClick={() => void eliminar(t)}
+                    className="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
+                  >
+                    {borrando ? "Eliminando…" : "Eliminar"}
+                  </button>
+                </div>
+              </div>
+            )}
             {t.descripcion && <p className="text-[15px] text-gray-800 mt-1 whitespace-pre-line">{t.descripcion}</p>}
             <div className="flex flex-wrap gap-3 mt-3">
               {t.archivos
@@ -574,6 +762,11 @@ export default function GestionPage() {
                 Cargado por {t.creadoPorNombre} · {fechaHoraAR(t.created_at)}
               </span>
               <span>{cantidades(t)}</span>
+              {t.editadoPorNombre && t.editadoAt && (
+                <span>
+                  Editado por {t.editadoPorNombre} · {fechaHoraAR(t.editadoAt)}
+                </span>
+              )}
             </div>
           </div>
         ))
