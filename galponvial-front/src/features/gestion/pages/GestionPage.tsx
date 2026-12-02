@@ -3,7 +3,8 @@
 // Solo entran el super admin y quien tenga gestion:read (lo controla también el back).
 // Editar: los dos. Eliminar trabajos y quitar archivos: solo el super admin.
 // Vistas: Nuevo trabajo (formulario), Listado de Trabajos, Historial de Trabajos (con filtros)
-// y Próximos Trabajos (pendientes; "Pasar a realizado" abre el formulario con sus datos).
+// Próximos Trabajos (alta de un próximo) y Listado de Próximos Trabajos (con Pasar a
+// realizado, que abre el formulario con sus datos, Editar y Eliminar).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   crearTrabajo,
@@ -105,7 +106,7 @@ export default function GestionPage() {
 
   const [abierto, setAbierto] = useState(false);
   // Lo que se ve con el formulario cerrado
-  const [vista, setVista] = useState<"listado" | "historial" | "proximos">("listado");
+  const [vista, setVista] = useState<"listado" | "historial" | "proximos" | "listadoProximos">("listado");
   // Próximo trabajo que se está pasando a realizado (null = trabajo nuevo común)
   const [desdeProximo, setDesdeProximo] = useState<ProximoGestion | null>(null);
   const [filtros, setFiltros] = useState<FiltrosHistorial>(FILTROS_VACIOS);
@@ -234,6 +235,20 @@ export default function GestionPage() {
     setVista("proximos");
     setExito(null);
     setConfirmarBorrar(null);
+  };
+
+  const verListadoProximos = () => {
+    limpiarFormulario();
+    setAbierto(false);
+    setVista("listadoProximos");
+    setExito(null);
+    setConfirmarBorrar(null);
+  };
+
+  // Al guardar o cancelar el alta de un próximo trabajo se pasa a su listado
+  const alTerminarProximo = (mensaje: string | null) => {
+    setVista("listadoProximos");
+    setExito(mensaje);
   };
 
   // "Pasar a realizado": el formulario de Nuevo trabajo con los datos del próximo
@@ -631,6 +646,14 @@ export default function GestionPage() {
           >
             Próximos Trabajos
           </button>
+          <button
+            type="button"
+            onClick={verListadoProximos}
+            disabled={guardando}
+            className={`${botonVista} ${!abierto && vista === "listadoProximos" ? botonActivo : ""}`}
+          >
+            Listado de Próximos Trabajos
+          </button>
         </div>
       </div>
 
@@ -848,8 +871,14 @@ export default function GestionPage() {
         </div>
       )}
 
-      {abierto ? null : vista === "proximos" ? (
-        <ProximosTrabajos esSuper={esSuper} onRealizar={abrirDesdeProximo} />
+      {abierto ? null : vista === "proximos" || vista === "listadoProximos" ? (
+        <ProximosTrabajos
+          key={vista}
+          modo={vista === "proximos" ? "cargar" : "listado"}
+          esSuper={esSuper}
+          onRealizar={abrirDesdeProximo}
+          onListo={alTerminarProximo}
+        />
       ) : cargando ? (
         <p className="text-gray-400 text-sm">Cargando trabajos…</p>
       ) : errorLista ? (
