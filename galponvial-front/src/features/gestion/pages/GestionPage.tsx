@@ -5,7 +5,8 @@
 // Vistas: Nuevo trabajo (formulario), Listado de Trabajos, Historial de Trabajos (con filtros)
 // Próximos Trabajos (alta de un próximo), Listado de Próximos Trabajos (con Pasar a
 // realizado, que abre el formulario con sus datos, Editar y Eliminar) e Historial de
-// Próximos Trabajos (filtros sobre los próximos abiertos).
+// Próximos Trabajos (filtros sobre los próximos abiertos) y Proyectos (obras grandes con
+// entregas parciales, finales o "cómo se vería").
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   crearTrabajo,
@@ -21,6 +22,7 @@ import {
 import { useAdminPermissions } from "@/features/usuarios/hooks/useAdminPermissions";
 import HistorialTrabajos from "../components/HistorialTrabajos";
 import ProximosTrabajos from "../components/ProximosTrabajos";
+import ProyectosGestion from "../components/ProyectosGestion";
 import { FILTROS_VACIOS, type FiltrosHistorial } from "../utils/filtros";
 import { FILTROS_PROXIMOS_VACIOS, type FiltrosProximos } from "../utils/filtrosProximos";
 import { achicarFoto } from "../utils/imagen";
@@ -109,7 +111,7 @@ export default function GestionPage() {
   const [abierto, setAbierto] = useState(false);
   // Lo que se ve con el formulario cerrado
   const [vista, setVista] = useState<
-    "listado" | "historial" | "proximos" | "listadoProximos" | "historialProximos"
+    "listado" | "historial" | "proximos" | "listadoProximos" | "historialProximos" | "proyectos"
   >("listado");
   // Próximo trabajo que se está pasando a realizado (null = trabajo nuevo común)
   const [desdeProximo, setDesdeProximo] = useState<ProximoGestion | null>(null);
@@ -254,6 +256,14 @@ export default function GestionPage() {
     limpiarFormulario();
     setAbierto(false);
     setVista("historialProximos");
+    setExito(null);
+    setConfirmarBorrar(null);
+  };
+
+  const verProyectos = () => {
+    limpiarFormulario();
+    setAbierto(false);
+    setVista("proyectos");
     setExito(null);
     setConfirmarBorrar(null);
   };
@@ -464,8 +474,10 @@ export default function GestionPage() {
   const cajaAdjuntos = "border-2 border-dashed border-gray-400 rounded-xl p-3 flex flex-wrap gap-3 items-center bg-gray-50";
   const botonAgregar =
     "w-24 h-20 border-2 border-dashed border-[#0062e3] rounded-lg text-[#0062e3] font-bold text-sm flex items-center justify-center text-center bg-white cursor-pointer hover:bg-blue-50";
+  // En la PC (xl) los 7 botones entran en una fila: un poco menos de relleno y letra
   const botonVista =
-    "bg-[#0062e3] hover:bg-[#0050b8] text-white font-bold px-5 py-2.5 rounded-lg disabled:opacity-50";
+    "bg-[#0062e3] hover:bg-[#0050b8] text-white font-bold px-5 xl:px-3 py-2.5 xl:text-sm whitespace-nowrap rounded-lg disabled:opacity-50";
+  const separador = <span aria-hidden="true" className="hidden xl:block w-px h-8 bg-gray-300 mx-1" />;
   const botonActivo = "ring-2 ring-offset-2 ring-[#0050b8]";
   const cruz =
     "absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-5 h-5 text-xs font-bold flex items-center justify-center";
@@ -626,7 +638,7 @@ export default function GestionPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Gestión · Trabajos realizados</h1>
-        <div className="flex flex-wrap gap-3 mt-4">
+        <div className="flex flex-wrap items-center gap-3 xl:gap-2 mt-4">
           <button
             type="button"
             onClick={abrirNuevo}
@@ -651,6 +663,7 @@ export default function GestionPage() {
           >
             Historial de Trabajos
           </button>
+          {separador}
           <button
             type="button"
             onClick={verProximos}
@@ -674,6 +687,15 @@ export default function GestionPage() {
             className={`${botonVista} ${!abierto && vista === "historialProximos" ? botonActivo : ""}`}
           >
             Historial de Próximos Trabajos
+          </button>
+          {separador}
+          <button
+            type="button"
+            onClick={verProyectos}
+            disabled={guardando}
+            className={`${botonVista} ${!abierto && vista === "proyectos" ? botonActivo : ""}`}
+          >
+            Proyectos
           </button>
         </div>
       </div>
@@ -892,7 +914,9 @@ export default function GestionPage() {
         </div>
       )}
 
-      {abierto ? null : vista === "proximos" || vista === "listadoProximos" || vista === "historialProximos" ? (
+      {abierto ? null : vista === "proyectos" ? (
+        <ProyectosGestion esSuper={esSuper} />
+      ) : vista === "proximos" || vista === "listadoProximos" || vista === "historialProximos" ? (
         <ProximosTrabajos
           key={vista}
           modo={vista === "proximos" ? "cargar" : vista === "listadoProximos" ? "listado" : "historial"}
