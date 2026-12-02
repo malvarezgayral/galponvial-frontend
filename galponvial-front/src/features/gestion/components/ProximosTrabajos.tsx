@@ -4,7 +4,8 @@
 // datos cargados (lo maneja GestionPage con onRealizar).
 // modo "cargar" (botón Próximos Trabajos): solo el formulario de alta; al guardar o
 // cancelar avisa con onListo. modo "listado" (Listado de Próximos Trabajos): pestañas y
-// tarjetas con Pasar a realizado, Editar y Eliminar.
+// tarjetas con Pasar a realizado, Editar y Eliminar. modo "historial" (Historial de
+// Próximos Trabajos): filtros y tabla; al tocar una fila se abre la misma tarjeta.
 // Cargar y editar: super admin y gestion:read. Eliminar y quitar archivos: solo super admin.
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -18,6 +19,8 @@ import {
   type Prioridad,
   type ProximoGestion,
 } from "../services/gestionService";
+import HistorialProximos from "./HistorialProximos";
+import type { FiltrosProximos } from "../utils/filtrosProximos";
 import { achicarFoto } from "../utils/imagen";
 import { enlaceGoogleMaps, puntoDesdeTexto, textoPunto, type Punto } from "../utils/ubicacion";
 
@@ -78,14 +81,17 @@ function tamano(bytes: number): string {
 }
 
 interface Props {
-  modo: "cargar" | "listado";
+  modo: "cargar" | "listado" | "historial";
   esSuper: boolean;
   onRealizar: (p: ProximoGestion) => void;
   // Solo en modo "cargar": al guardar (con el mensaje) o al cancelar (null)
   onListo?: (mensaje: string | null) => void;
+  // Solo en modo "historial": los filtros viven en GestionPage para no perderlos al editar
+  filtros?: FiltrosProximos;
+  setFiltros?: (f: FiltrosProximos) => void;
 }
 
-export default function ProximosTrabajos({ modo, esSuper, onRealizar, onListo }: Props) {
+export default function ProximosTrabajos({ modo, esSuper, onRealizar, onListo, filtros, setFiltros }: Props) {
   const [lista, setLista] = useState<ProximoGestion[]>([]);
   const [cargando, setCargando] = useState(true);
   const [errorLista, setErrorLista] = useState<string | null>(null);
@@ -386,6 +392,131 @@ export default function ProximosTrabajos({ modo, esSuper, onRealizar, onListo }:
         );
       });
 
+  // Tarjeta completa de un próximo (Listado e Historial), con Editar y Eliminar según el permiso
+  const tarjeta = (p: ProximoGestion) => (
+    <div key={p.id} className={`bg-white rounded-xl shadow border border-gray-200 border-l-8 ${BORDE[p.prioridad]} p-4 sm:p-5`}>
+      <div className="flex flex-wrap justify-between items-start gap-3">
+        <div className="min-w-0">
+          <p className="text-[#0062e3] font-bold text-lg break-words">{p.titulo}</p>
+          <p className="text-sm text-gray-600 mt-0.5 flex flex-wrap gap-x-2">
+            <span>{p.fechaPrevista ? `Previsto: ${fechaAR(p.fechaPrevista)}` : "Sin fecha"}</span>
+            <span>·</span>
+            <span className={`font-bold ${COLOR_PRIORIDAD[p.prioridad]}`}>
+              Prioridad {PRIORIDADES.find((x) => x.valor === p.prioridad)?.texto.toLowerCase()}
+            </span>
+            <span>·</span>
+            <span className={p.estado === "en_curso" ? "font-bold text-blue-700" : ""}>
+              {ESTADOS.find((x) => x.valor === p.estado)?.texto}
+            </span>
+            {p.lat !== null && p.lng !== null && (
+              <>
+                <span>·</span>
+                <a
+                  href={enlaceGoogleMaps({ lat: p.lat, lng: p.lng })}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#0062e3] font-bold underline"
+                >
+                  Ver en Google Maps
+                </a>
+              </>
+            )}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onRealizar(p)}
+            disabled={borrando}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
+          >
+            ✓ Pasar a realizado
+          </button>
+          <button
+            type="button"
+            onClick={() => abrirEdicion(p)}
+            disabled={borrando}
+            className="bg-white text-[#0062e3] border-2 border-[#0062e3] hover:bg-blue-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
+          >
+            Editar
+          </button>
+          {esSuper && (
+            <button
+              type="button"
+              onClick={() => {
+                setErrorBorrar(null);
+                setConfirmarBorrar(p.id);
+              }}
+              disabled={borrando}
+              className="bg-white text-red-700 border-2 border-red-600 hover:bg-red-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
+            >
+              Eliminar
+            </button>
+          )}
+        </div>
+      </div>
+
+      {confirmarBorrar === p.id && (
+        <div className="mt-3 bg-red-50 border-2 border-red-500 rounded-lg p-4">
+          <p className="font-bold text-red-800 break-words">¿Eliminar "{p.titulo}"?</p>
+          <p className="text-sm text-red-700 mt-1">
+            Se borra el próximo trabajo
+            {p.archivos.length > 0 ? ` y ${p.archivos.length === 1 ? "su archivo" : `sus ${p.archivos.length} archivos`}` : ""}.
+            Si ya se hizo, usá "Pasar a realizado" en lugar de eliminar.
+          </p>
+          {errorBorrar && <p className="text-sm text-red-700 font-bold mt-2">{errorBorrar}</p>}
+          <div className="flex flex-wrap gap-3 mt-3">
+            <button
+              type="button"
+              disabled={borrando}
+              onClick={() => setConfirmarBorrar(null)}
+              className="bg-gray-400 hover:bg-gray-500 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={borrando}
+              onClick={() => void eliminar(p)}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
+            >
+              {borrando ? "Eliminando…" : "Eliminar"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {p.descripcion && <p className="text-[15px] text-gray-800 mt-2 whitespace-pre-line">{p.descripcion}</p>}
+      {p.archivos.length > 0 && (
+        <div className="flex flex-wrap gap-3 mt-3 items-center">
+          {p.archivos
+            .filter((a) => a.tipo === "foto")
+            .map((a) => (
+              <a key={a.id} href={urlArchivo(a)} target="_blank" rel="noreferrer" title={a.nombreOriginal}>
+                <img src={urlArchivo(a)} alt={a.nombreOriginal} loading="lazy" className="w-28 h-20 object-cover rounded-lg hover:opacity-90" />
+              </a>
+            ))}
+          {p.archivos
+            .filter((a) => a.tipo === "pdf")
+            .map((a) => (
+              <a
+                key={a.id}
+                href={urlArchivo(a)}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+              >
+                <span className="font-bold text-red-700">PDF</span> {a.nombreOriginal}
+              </a>
+            ))}
+        </div>
+      )}
+      <p className="text-sm text-gray-500 mt-2">
+        Cargado por {p.creadoPorNombre} · {fechaHoraAR(p.created_at)}
+        {p.editadoPorNombre && p.editadoAt ? ` · Editado por ${p.editadoPorNombre} · ${fechaHoraAR(p.editadoAt)}` : ""}
+      </p>
+    </div>
+  );
   return (
     <div className="space-y-4">
       {exito && (
@@ -572,6 +703,14 @@ export default function ProximosTrabajos({ modo, esSuper, onRealizar, onListo }:
             </button>
           </div>
         </div>
+      ) : modo === "historial" ? (
+        cargando ? (
+          <p className="text-gray-400 text-sm">Cargando próximos trabajos…</p>
+        ) : errorLista ? (
+          <p className="text-red-500 text-sm">{errorLista}</p>
+        ) : filtros && setFiltros ? (
+          <HistorialProximos proximos={lista} filtros={filtros} setFiltros={setFiltros} renderProximo={tarjeta} />
+        ) : null
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
@@ -599,130 +738,7 @@ export default function ProximosTrabajos({ modo, esSuper, onRealizar, onListo }:
                   : "No hay trabajos pendientes."}
             </div>
           ) : (
-            visibles.map((p) => (
-              <div key={p.id} className={`bg-white rounded-xl shadow border border-gray-200 border-l-8 ${BORDE[p.prioridad]} p-4 sm:p-5`}>
-                <div className="flex flex-wrap justify-between items-start gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[#0062e3] font-bold text-lg break-words">{p.titulo}</p>
-                    <p className="text-sm text-gray-600 mt-0.5 flex flex-wrap gap-x-2">
-                      <span>{p.fechaPrevista ? `Previsto: ${fechaAR(p.fechaPrevista)}` : "Sin fecha"}</span>
-                      <span>·</span>
-                      <span className={`font-bold ${COLOR_PRIORIDAD[p.prioridad]}`}>
-                        Prioridad {PRIORIDADES.find((x) => x.valor === p.prioridad)?.texto.toLowerCase()}
-                      </span>
-                      <span>·</span>
-                      <span className={p.estado === "en_curso" ? "font-bold text-blue-700" : ""}>
-                        {ESTADOS.find((x) => x.valor === p.estado)?.texto}
-                      </span>
-                      {p.lat !== null && p.lng !== null && (
-                        <>
-                          <span>·</span>
-                          <a
-                            href={enlaceGoogleMaps({ lat: p.lat, lng: p.lng })}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[#0062e3] font-bold underline"
-                          >
-                            Ver en Google Maps
-                          </a>
-                        </>
-                      )}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onRealizar(p)}
-                      disabled={borrando}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
-                    >
-                      ✓ Pasar a realizado
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => abrirEdicion(p)}
-                      disabled={borrando}
-                      className="bg-white text-[#0062e3] border-2 border-[#0062e3] hover:bg-blue-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
-                    >
-                      Editar
-                    </button>
-                    {esSuper && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setErrorBorrar(null);
-                          setConfirmarBorrar(p.id);
-                        }}
-                        disabled={borrando}
-                        className="bg-white text-red-700 border-2 border-red-600 hover:bg-red-50 rounded-lg px-4 py-1.5 font-bold text-sm disabled:opacity-50"
-                      >
-                        Eliminar
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {confirmarBorrar === p.id && (
-                  <div className="mt-3 bg-red-50 border-2 border-red-500 rounded-lg p-4">
-                    <p className="font-bold text-red-800 break-words">¿Eliminar "{p.titulo}"?</p>
-                    <p className="text-sm text-red-700 mt-1">
-                      Se borra el próximo trabajo
-                      {p.archivos.length > 0 ? ` y ${p.archivos.length === 1 ? "su archivo" : `sus ${p.archivos.length} archivos`}` : ""}.
-                      Si ya se hizo, usá "Pasar a realizado" en lugar de eliminar.
-                    </p>
-                    {errorBorrar && <p className="text-sm text-red-700 font-bold mt-2">{errorBorrar}</p>}
-                    <div className="flex flex-wrap gap-3 mt-3">
-                      <button
-                        type="button"
-                        disabled={borrando}
-                        onClick={() => setConfirmarBorrar(null)}
-                        className="bg-gray-400 hover:bg-gray-500 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        disabled={borrando}
-                        onClick={() => void eliminar(p)}
-                        className="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-50"
-                      >
-                        {borrando ? "Eliminando…" : "Eliminar"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {p.descripcion && <p className="text-[15px] text-gray-800 mt-2 whitespace-pre-line">{p.descripcion}</p>}
-                {p.archivos.length > 0 && (
-                  <div className="flex flex-wrap gap-3 mt-3 items-center">
-                    {p.archivos
-                      .filter((a) => a.tipo === "foto")
-                      .map((a) => (
-                        <a key={a.id} href={urlArchivo(a)} target="_blank" rel="noreferrer" title={a.nombreOriginal}>
-                          <img src={urlArchivo(a)} alt={a.nombreOriginal} loading="lazy" className="w-28 h-20 object-cover rounded-lg hover:opacity-90" />
-                        </a>
-                      ))}
-                    {p.archivos
-                      .filter((a) => a.tipo === "pdf")
-                      .map((a) => (
-                        <a
-                          key={a.id}
-                          href={urlArchivo(a)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
-                        >
-                          <span className="font-bold text-red-700">PDF</span> {a.nombreOriginal}
-                        </a>
-                      ))}
-                  </div>
-                )}
-                <p className="text-sm text-gray-500 mt-2">
-                  Cargado por {p.creadoPorNombre} · {fechaHoraAR(p.created_at)}
-                  {p.editadoPorNombre && p.editadoAt ? ` · Editado por ${p.editadoPorNombre} · ${fechaHoraAR(p.editadoAt)}` : ""}
-                </p>
-              </div>
-            ))
+            visibles.map(tarjeta)
           )}
         </>
       )}
