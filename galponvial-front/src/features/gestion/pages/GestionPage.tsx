@@ -641,7 +641,7 @@ export default function GestionPage() {
             lado del otro, con los títulos a la misma altura; en pantallas chicas, uno abajo del otro. */}
         <div className="flex flex-col xl:flex-row gap-6 xl:gap-0">
           <div className="xl:shrink-0">
-            <h1 className="text-3xl font-bold text-gray-900 xl:whitespace-nowrap">Gestión · Trabajos realizados</h1>
+            <h1 className="text-3xl font-bold text-gray-900 xl:whitespace-nowrap">Trabajos Realizados</h1>
         <div className="flex flex-wrap items-center gap-3 xl:gap-2 mt-4">
           <button
             type="button"
