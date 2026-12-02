@@ -39,7 +39,7 @@ export interface NuevoTrabajo {
 }
 
 // Dirección completa de un archivo (para <img>, <video> y enlaces)
-export function urlArchivo(a: ArchivoGestion): string {
+export function urlArchivo(a: { url: string }): string {
   const base = String(apiClient.defaults.baseURL ?? "").replace(/\/+$/, "");
   return `${base}/${a.url.replace(/^\/+/, "")}`;
 }
@@ -188,10 +188,136 @@ export async function eliminarProximo(id: number): Promise<void> {
   await apiClient.delete(`/gestion/proximos/${id}`);
 }
 
+// ---- Proyectos ----
+
+export type EstadoProyecto = "elaboracion" | "ejecucion" | "terminado";
+export type TipoEntrega = "parcial" | "final" | "render";
+export type TipoArchivoProyecto = "foto" | "video" | "pdf" | "word" | "excel";
+
+export interface ArchivoProyecto {
+  id: number;
+  tipo: TipoArchivoProyecto;
+  nombreOriginal: string;
+  mimetype: string;
+  tamano: number;
+  url: string; // relativa al back, con firma que vence a las 2 horas
+}
+
+export interface EntregaProyecto {
+  id: number;
+  tipo: TipoEntrega;
+  titulo: string;
+  nota: string | null;
+  creadoPorNombre: string;
+  created_at: string;
+  editadoPorNombre?: string | null;
+  editadoAt?: string | null;
+  archivos: ArchivoProyecto[];
+}
+
+export interface ProyectoGestion {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  estado: EstadoProyecto;
+  fechaInicio: string | null; // YYYY-MM-DD
+  fechaFin: string | null; // YYYY-MM-DD
+  lat: number | null;
+  lng: number | null;
+  creadoPorNombre: string;
+  created_at: string;
+  editadoPorNombre?: string | null;
+  editadoAt?: string | null;
+  entregas: EntregaProyecto[]; // de la más nueva a la más vieja
+}
+
+export interface DatosProyecto {
+  nombre: string;
+  descripcion: string;
+  estado: EstadoProyecto;
+  fechaInicio: string; // "" = sin fecha
+  fechaFin: string; // "" = sin fecha
+  lat: number | null;
+  lng: number | null;
+}
+
+export interface NuevaEntrega {
+  tipo: TipoEntrega;
+  titulo: string;
+  nota: string;
+  fotos: File[];
+  videos: File[];
+  pdfs: File[];
+  docs: File[]; // Word y Excel
+}
+
+function formularioEntrega(e: NuevaEntrega): FormData {
+  const fd = new FormData();
+  fd.append("tipo", e.tipo);
+  fd.append("titulo", e.titulo);
+  fd.append("nota", e.nota);
+  e.fotos.forEach((f) => fd.append("fotos", f, f.name));
+  e.videos.forEach((f) => fd.append("videos", f, f.name));
+  e.pdfs.forEach((f) => fd.append("pdfs", f, f.name));
+  e.docs.forEach((f) => fd.append("docs", f, f.name));
+  return fd;
+}
+
+export async function listarProyectos(): Promise<ProyectoGestion[]> {
+  const { data } = await apiClient.get<ProyectoGestion[]>("/gestion/proyectos");
+  return data;
+}
+
+export async function crearProyecto(p: DatosProyecto): Promise<{ id: number }> {
+  const { data } = await apiClient.post<{ id: number }>("/gestion/proyectos", p);
+  return data;
+}
+
+export async function editarProyecto(id: number, p: DatosProyecto): Promise<{ id: number }> {
+  const { data } = await apiClient.patch<{ id: number }>(`/gestion/proyectos/${id}`, p);
+  return data;
+}
+
+// Solo el super admin (el back lo controla)
+export async function eliminarProyecto(id: number): Promise<void> {
+  await apiClient.delete(`/gestion/proyectos/${id}`);
+}
+
+export async function crearEntrega(
+  proyectoId: number,
+  e: NuevaEntrega,
+  onProgreso?: (porcentaje: number) => void,
+): Promise<{ id: number }> {
+  const { data } = await apiClient.post<{ id: number }>(
+    `/gestion/proyectos/${proyectoId}/entregas`,
+    formularioEntrega(e),
+    opcionesSubida(onProgreso),
+  );
+  return data;
+}
+
+// quitar: ids de archivos ya guardados (solo el super admin; el back lo controla)
+export async function editarEntrega(
+  id: number,
+  e: NuevaEntrega,
+  quitar: number[],
+  onProgreso?: (porcentaje: number) => void,
+): Promise<{ id: number }> {
+  const fd = formularioEntrega(e);
+  if (quitar.length > 0) fd.append("quitar", quitar.join(","));
+  const { data } = await apiClient.patch<{ id: number }>(`/gestion/proyectos/entregas/${id}`, fd, opcionesSubida(onProgreso));
+  return data;
+}
+
+// Solo el super admin (el back lo controla)
+export async function eliminarEntrega(id: number): Promise<void> {
+  await apiClient.delete(`/gestion/proyectos/entregas/${id}`);
+}
+
 // Mensaje claro a partir de un error del back
 export function mensajeDeError(e: unknown, porDefecto: string): string {
   const err = e as AxiosError<{ message?: string | string[] }>;
-  if (err?.response?.status === 413) return "Un archivo supera el tamaño permitido (videos hasta 100 MB; fotos y PDF hasta 10 MB).";
+  if (err?.response?.status === 413) return "Un archivo supera el tamaño permitido (videos hasta 100 MB; fotos hasta 10 MB; PDF hasta 10 MB, o 30 MB en Proyectos).";
   const m = err?.response?.data?.message;
   if (Array.isArray(m)) return m.join(" ");
   if (typeof m === "string" && m) return m;
