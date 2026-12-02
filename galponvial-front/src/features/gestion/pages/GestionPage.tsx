@@ -3,8 +3,9 @@
 // Solo entran el super admin y quien tenga gestion:read (lo controla también el back).
 // Editar: los dos. Eliminar trabajos y quitar archivos: solo el super admin.
 // Vistas: Nuevo trabajo (formulario), Listado de Trabajos, Historial de Trabajos (con filtros)
-// Próximos Trabajos (alta de un próximo) y Listado de Próximos Trabajos (con Pasar a
-// realizado, que abre el formulario con sus datos, Editar y Eliminar).
+// Próximos Trabajos (alta de un próximo), Listado de Próximos Trabajos (con Pasar a
+// realizado, que abre el formulario con sus datos, Editar y Eliminar) e Historial de
+// Próximos Trabajos (filtros sobre los próximos abiertos).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   crearTrabajo,
@@ -21,6 +22,7 @@ import { useAdminPermissions } from "@/features/usuarios/hooks/useAdminPermissio
 import HistorialTrabajos from "../components/HistorialTrabajos";
 import ProximosTrabajos from "../components/ProximosTrabajos";
 import { FILTROS_VACIOS, type FiltrosHistorial } from "../utils/filtros";
+import { FILTROS_PROXIMOS_VACIOS, type FiltrosProximos } from "../utils/filtrosProximos";
 import { achicarFoto } from "../utils/imagen";
 import { enlaceGoogleMaps, puntoDesdeTexto, textoPunto, type Punto } from "../utils/ubicacion";
 
@@ -106,10 +108,13 @@ export default function GestionPage() {
 
   const [abierto, setAbierto] = useState(false);
   // Lo que se ve con el formulario cerrado
-  const [vista, setVista] = useState<"listado" | "historial" | "proximos" | "listadoProximos">("listado");
+  const [vista, setVista] = useState<
+    "listado" | "historial" | "proximos" | "listadoProximos" | "historialProximos"
+  >("listado");
   // Próximo trabajo que se está pasando a realizado (null = trabajo nuevo común)
   const [desdeProximo, setDesdeProximo] = useState<ProximoGestion | null>(null);
   const [filtros, setFiltros] = useState<FiltrosHistorial>(FILTROS_VACIOS);
+  const [filtrosProx, setFiltrosProx] = useState<FiltrosProximos>(FILTROS_PROXIMOS_VACIOS);
   const [titulo, setTitulo] = useState("");
   const [fecha, setFecha] = useState(hoy());
   const [descripcion, setDescripcion] = useState("");
@@ -241,6 +246,14 @@ export default function GestionPage() {
     limpiarFormulario();
     setAbierto(false);
     setVista("listadoProximos");
+    setExito(null);
+    setConfirmarBorrar(null);
+  };
+
+  const verHistorialProximos = () => {
+    limpiarFormulario();
+    setAbierto(false);
+    setVista("historialProximos");
     setExito(null);
     setConfirmarBorrar(null);
   };
@@ -654,6 +667,14 @@ export default function GestionPage() {
           >
             Listado de Próximos Trabajos
           </button>
+          <button
+            type="button"
+            onClick={verHistorialProximos}
+            disabled={guardando}
+            className={`${botonVista} ${!abierto && vista === "historialProximos" ? botonActivo : ""}`}
+          >
+            Historial de Próximos Trabajos
+          </button>
         </div>
       </div>
 
@@ -871,13 +892,15 @@ export default function GestionPage() {
         </div>
       )}
 
-      {abierto ? null : vista === "proximos" || vista === "listadoProximos" ? (
+      {abierto ? null : vista === "proximos" || vista === "listadoProximos" || vista === "historialProximos" ? (
         <ProximosTrabajos
           key={vista}
-          modo={vista === "proximos" ? "cargar" : "listado"}
+          modo={vista === "proximos" ? "cargar" : vista === "listadoProximos" ? "listado" : "historial"}
           esSuper={esSuper}
           onRealizar={abrirDesdeProximo}
           onListo={alTerminarProximo}
+          filtros={filtrosProx}
+          setFiltros={setFiltrosProx}
         />
       ) : cargando ? (
         <p className="text-gray-400 text-sm">Cargando trabajos…</p>
