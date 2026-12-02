@@ -637,7 +637,11 @@ export default function GestionPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Gestión · Trabajos realizados</h1>
+        {/* Dos bloques: Trabajos y "Próximos Trabajos y Proyectos". En la PC (xl) van uno al
+            lado del otro, con los títulos a la misma altura; en pantallas chicas, uno abajo del otro. */}
+        <div className="flex flex-col xl:flex-row gap-6 xl:gap-0">
+          <div className="xl:shrink-0">
+            <h1 className="text-3xl font-bold text-gray-900 xl:whitespace-nowrap">Gestión · Trabajos realizados</h1>
         <div className="flex flex-wrap items-center gap-3 xl:gap-2 mt-4">
           <button
             type="button"
@@ -663,7 +667,12 @@ export default function GestionPage() {
           >
             Historial de Trabajos
           </button>
-          {separador}
+        </div>
+          </div>
+          <span aria-hidden="true" className="hidden xl:block w-px self-stretch bg-gray-300 mx-3" />
+          <div className="min-w-0">
+            <h2 className="text-3xl font-bold text-gray-900 xl:whitespace-nowrap">Próximos Trabajos y Proyectos</h2>
+        <div className="flex flex-wrap items-center gap-3 xl:gap-2 mt-4">
           <button
             type="button"
             onClick={verProximos}
@@ -697,6 +706,8 @@ export default function GestionPage() {
           >
             Proyectos
           </button>
+        </div>
+          </div>
         </div>
       </div>
 
