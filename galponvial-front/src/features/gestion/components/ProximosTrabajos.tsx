@@ -2,6 +2,9 @@
 // Próximos Trabajos: lo que hay que hacer, con prioridad, fecha prevista, estado,
 // ubicación, fotos y PDF opcionales. "Pasar a realizado" abre Nuevo trabajo con los
 // datos cargados (lo maneja GestionPage con onRealizar).
+// modo "cargar" (botón Próximos Trabajos): solo el formulario de alta; al guardar o
+// cancelar avisa con onListo. modo "listado" (Listado de Próximos Trabajos): pestañas y
+// tarjetas con Pasar a realizado, Editar y Eliminar.
 // Cargar y editar: super admin y gestion:read. Eliminar y quitar archivos: solo super admin.
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -75,11 +78,14 @@ function tamano(bytes: number): string {
 }
 
 interface Props {
+  modo: "cargar" | "listado";
   esSuper: boolean;
   onRealizar: (p: ProximoGestion) => void;
+  // Solo en modo "cargar": al guardar (con el mensaje) o al cancelar (null)
+  onListo?: (mensaje: string | null) => void;
 }
 
-export default function ProximosTrabajos({ esSuper, onRealizar }: Props) {
+export default function ProximosTrabajos({ modo, esSuper, onRealizar, onListo }: Props) {
   const [lista, setLista] = useState<ProximoGestion[]>([]);
   const [cargando, setCargando] = useState(true);
   const [errorLista, setErrorLista] = useState<string | null>(null);
@@ -87,7 +93,7 @@ export default function ProximosTrabajos({ esSuper, onRealizar }: Props) {
   const [exito, setExito] = useState<string | null>(null);
 
   // Formulario (nuevo o edición)
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(modo === "cargar");
   const [editando, setEditando] = useState<ProximoGestion | null>(null);
   const [titulo, setTitulo] = useState("");
   const [prioridad, setPrioridad] = useState<Prioridad>("media");
@@ -158,13 +164,6 @@ export default function ProximosTrabajos({ esSuper, onRealizar }: Props) {
     setProgreso(0);
   };
 
-  const abrirNuevo = () => {
-    limpiar();
-    setExito(null);
-    setConfirmarBorrar(null);
-    setAbierto(true);
-  };
-
   const abrirEdicion = (p: ProximoGestion) => {
     limpiar();
     setExito(null);
@@ -183,6 +182,12 @@ export default function ProximosTrabajos({ esSuper, onRealizar }: Props) {
   const cerrar = () => {
     limpiar();
     setAbierto(false);
+  };
+
+  // Cancelar: en modo "cargar" vuelve al Listado de Próximos Trabajos
+  const cancelar = () => {
+    cerrar();
+    if (modo === "cargar") onListo?.(null);
   };
 
   const usarMiUbicacion = () => {
@@ -298,12 +303,15 @@ export default function ProximosTrabajos({ esSuper, onRealizar }: Props) {
         await crearProximo(datos, setProgreso);
       }
       const eraEdicion = editando !== null;
-      cerrar();
-      setExito(
+      const mensaje =
         (eraEdicion ? "Cambios guardados." : "Próximo trabajo agregado.") +
-          " Se avisó al super admin y a María José en Notificaciones › Gestión.",
-      );
-      if (!eraEdicion) setPestana(estado === "en_curso" ? "en_curso" : "pendiente");
+        " Se avisó al super admin y a María José en Notificaciones › Gestión.";
+      cerrar();
+      if (modo === "cargar") {
+        onListo?.(mensaje);
+        return;
+      }
+      setExito(mensaje);
       await recargar();
     } catch (e) {
       setErrorForm(mensajeDeError(e, "No se pudo guardar el próximo trabajo."));
@@ -549,7 +557,7 @@ export default function ProximosTrabajos({ esSuper, onRealizar }: Props) {
             <button
               type="button"
               disabled={guardando}
-              onClick={cerrar}
+              onClick={cancelar}
               className="bg-gray-400 hover:bg-gray-500 text-white font-bold px-5 py-2.5 rounded-lg disabled:opacity-50"
             >
               Cancelar
@@ -566,24 +574,15 @@ export default function ProximosTrabajos({ esSuper, onRealizar }: Props) {
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap justify-between items-center gap-3">
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className={pastilla(pestana === "pendiente")} onClick={() => setPestana("pendiente")}>
-                Pendientes ({cuenta("pendiente")})
-              </button>
-              <button type="button" className={pastilla(pestana === "en_curso")} onClick={() => setPestana("en_curso")}>
-                En curso ({cuenta("en_curso")})
-              </button>
-              <button type="button" className={pastilla(pestana === "todos")} onClick={() => setPestana("todos")}>
-                Todos ({lista.length})
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={abrirNuevo}
-              className="bg-[#0062e3] hover:bg-[#0050b8] text-white font-bold px-5 py-2.5 rounded-lg"
-            >
-              + Agregar próximo trabajo
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={pastilla(pestana === "pendiente")} onClick={() => setPestana("pendiente")}>
+              Pendientes ({cuenta("pendiente")})
+            </button>
+            <button type="button" className={pastilla(pestana === "en_curso")} onClick={() => setPestana("en_curso")}>
+              En curso ({cuenta("en_curso")})
+            </button>
+            <button type="button" className={pastilla(pestana === "todos")} onClick={() => setPestana("todos")}>
+              Todos ({lista.length})
             </button>
           </div>
 
@@ -594,7 +593,7 @@ export default function ProximosTrabajos({ esSuper, onRealizar }: Props) {
           ) : visibles.length === 0 ? (
             <div className="bg-white rounded-xl shadow border border-gray-200 p-6 text-gray-500 text-sm">
               {lista.length === 0
-                ? 'Todavía no hay próximos trabajos. Tocá "+ Agregar próximo trabajo" para anotar el primero.'
+                ? 'Todavía no hay próximos trabajos. Cargá el primero desde el botón "Próximos Trabajos".'
                 : pestana === "en_curso"
                   ? "No hay trabajos en curso."
                   : "No hay trabajos pendientes."}
