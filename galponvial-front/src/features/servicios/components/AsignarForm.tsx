@@ -27,6 +27,7 @@ export const AsignarForm: React.FC<AsignarFormProps> = ({ onAsignarClick }) => {
   const [choferes, setChoferes] = useState<ChoferAsignable[]>([]);
   const [loadingChoferes, setLoadingChoferes] = useState(true);
   const [errorChoferes, setErrorChoferes] = useState<string | null>(null);
+  const [busquedaChofer, setBusquedaChofer] = useState('');
 
   React.useEffect(() => {
     fetchAllVehiculos();
@@ -44,6 +45,11 @@ export const AsignarForm: React.FC<AsignarFormProps> = ({ onAsignarClick }) => {
           vistos.add(dni);
           opciones.push({ dni: Number(dni), nombre: c.nombre, apellido: c.apellido });
         }
+        opciones.sort(
+          (a, b) =>
+            (a.apellido ?? '').localeCompare(b.apellido ?? '', 'es', { sensitivity: 'base' }) ||
+            (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es', { sensitivity: 'base' }),
+        );
         setChoferes(opciones);
       })
       .catch(() => {
@@ -51,6 +57,16 @@ export const AsignarForm: React.FC<AsignarFormProps> = ({ onAsignarClick }) => {
       })
       .finally(() => setLoadingChoferes(false));
   }, []);
+
+  const normalizar = (s: string) =>
+    s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const palabrasBusqueda = normalizar(busquedaChofer.trim()).split(/\s+/).filter(Boolean);
+  const choferesVisibles = choferes.filter((c) => {
+    if (choferSeleccionado && c.dni === choferSeleccionado.dni) return true;
+    if (palabrasBusqueda.length === 0) return true;
+    const texto = normalizar((c.nombre ?? '') + ' ' + (c.apellido ?? '') + ' ' + String(c.dni));
+    return palabrasBusqueda.every((p) => texto.includes(p));
+  });
 
   const handleAsignar = async () => {
     if (vehiculoSeleccionado === null || choferSeleccionado === null) return;
@@ -129,6 +145,17 @@ export const AsignarForm: React.FC<AsignarFormProps> = ({ onAsignarClick }) => {
           <label className="block text-sm font-semibold text-[var(--color-text-primary)] mb-3">
             Seleccionar Chofer
           </label>
+          <input
+            type="text"
+            value={busquedaChofer}
+            onChange={(e) => setBusquedaChofer(e.target.value)}
+            placeholder="Escribí para buscar por nombre, apellido o DNI"
+            disabled={loadingChoferes || isSubmitting}
+            className="w-full mb-2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-navbar-bg)]"
+          />
+          {busquedaChofer.trim() !== '' && choferesVisibles.length === 0 && (
+            <p className="mb-2 text-xs text-red-500">No hay choferes que coincidan con la búsqueda.</p>
+          )}
           <div className="relative">
             <select
               value={choferSeleccionado ? String(choferSeleccionado.dni) : ''}
@@ -143,7 +170,7 @@ export const AsignarForm: React.FC<AsignarFormProps> = ({ onAsignarClick }) => {
               <option value="">
                 {loadingChoferes ? 'Cargando choferes...' : 'Elige un chofer'}
               </option>
-              {choferes.map((c) => (
+              {choferesVisibles.map((c) => (
                 <option key={c.dni} value={String(c.dni)}>
                   {c.nombre} {c.apellido} ({c.dni})
                 </option>
