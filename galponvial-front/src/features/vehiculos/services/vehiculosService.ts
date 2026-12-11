@@ -13,7 +13,15 @@ import type {
   Recordatorio,
   VehiculosEnums,
   EnumsApiResponse,
+  ImagenVehiculo,
 } from '../types';
+
+// Mensaje legible de un error de la API al subir o quitar imágenes
+function mensajeImagenes(e: unknown): string {
+  const m = (e as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+  if (Array.isArray(m)) return m.join(' ');
+  return m || (e instanceof Error ? e.message : 'Error desconocido');
+}
 
 /**
  * Transform CreateVehiculoPayload to backend format
@@ -148,6 +156,33 @@ export const vehiculosService = {
       return data.data;
     }
     return data;
+  },
+
+  /**
+   * Upload up to 3 images for a vehicle (multipart)
+   */
+  subirImagenes: async (vehiculoId: number, archivos: File[]): Promise<ImagenVehiculo[]> => {
+    const fd = new FormData();
+    archivos.forEach((f) => fd.append('imagenes', f, f.name));
+    try {
+      const { data } = await apiClient.post('/vehiculos/' + vehiculoId + '/imagenes', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return data;
+    } catch (e) {
+      throw new Error(mensajeImagenes(e));
+    }
+  },
+
+  /**
+   * Remove one image (superadmin only)
+   */
+  quitarImagen: async (imagenId: number): Promise<void> => {
+    try {
+      await apiClient.delete('/vehiculos/imagenes/' + imagenId);
+    } catch (e) {
+      throw new Error(mensajeImagenes(e));
+    }
   },
 
   /**

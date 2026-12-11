@@ -3,6 +3,7 @@ import { Button } from "@/shared/ui/Button";
 import { useVehiculosStore } from "../store";
 import { useJurisdicciones, dependenciasPorId } from "@/shared/hooks/useJurisdicciones";
 import type { CreateVehiculoPayload, DropdownData } from "../types";
+import { SelectorImagenes } from "./SelectorImagenes";
 
 const INITIAL_FORM_STATE: CreateVehiculoPayload = {
   codigo: "",
@@ -49,6 +50,7 @@ export const CreateVehiculoForm: React.FC<CreateVehiculoFormProps> = ({
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [imagenes, setImagenes] = useState<File[]>([]);
 
   const {
     createLoading,
@@ -208,7 +210,7 @@ export const CreateVehiculoForm: React.FC<CreateVehiculoFormProps> = ({
       ...formData,
       uso_combustible: Number.isFinite(formData.uso_combustible) ? formData.uso_combustible : 0,
       uso_km: Number.isFinite(formData.uso_km) ? formData.uso_km : 0,
-    });
+    }, imagenes);
   };
 
   /**
@@ -216,6 +218,7 @@ export const CreateVehiculoForm: React.FC<CreateVehiculoFormProps> = ({
    */
   const cleanForm = () => {
     setFormData(INITIAL_FORM_STATE);
+    setImagenes([]);
     resetCreateState();
     setShowSuccess(false);
     setShowError(false);
@@ -233,6 +236,7 @@ export const CreateVehiculoForm: React.FC<CreateVehiculoFormProps> = ({
       // Limpiar formulario después de 3.5 segundos (después de ocultar el mensaje)
       const cleanTimer = setTimeout(() => {
         setFormData(INITIAL_FORM_STATE);
+        setImagenes([]);
         resetCreateState();
       }, 3500);
 
@@ -529,6 +533,13 @@ export const CreateVehiculoForm: React.FC<CreateVehiculoFormProps> = ({
                 <p className="text-red-500 text-sm mt-1">{fieldErrors.anio}</p>
               )}
             </div>
+
+            {/* Imágenes (máximo 3) */}
+            <SelectorImagenes
+              archivos={imagenes}
+              onChange={setImagenes}
+              disabled={createLoading}
+            />
 
             {/* Jurisdicción */}
             <div>

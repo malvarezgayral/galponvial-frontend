@@ -19,6 +19,12 @@ export interface InfoAdicional {
   };
 }
 
+export interface ImagenVehiculo {
+  id: number;
+  // Dirección relativa firmada; se completa con urlArchivo()
+  url: string;
+}
+
 export interface Vehiculo {
   id_vehiculo: number;
   codigo: string;
@@ -33,6 +39,7 @@ export interface Vehiculo {
   infoAdicional: InfoAdicional;
   fechaCreacion?: string;
   ultimaModificacion?: string;
+  imagenes?: ImagenVehiculo[];
 }
 
 export interface CreateVehiculoPayload {
