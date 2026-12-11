@@ -39,7 +39,7 @@ interface VehiculosState {
   // Actions
   fetchDropdownOptions: () => Promise<void>;
   fetchEnums: () => Promise<void>;
-  createVehiculo: (vehiculo: CreateVehiculoPayload) => Promise<void>;
+  createVehiculo: (vehiculo: CreateVehiculoPayload, imagenes?: File[]) => Promise<void>;
   resetCreateState: () => void;
   fetchAllVehiculos: () => Promise<void>;
   setFilter: (filterKey: keyof VehiculosFilters, value: string | null) => void;
@@ -207,11 +207,24 @@ export const useVehiculosStore = create<VehiculosState>((set, get) => ({
   /**
    * Create a new vehicle
    */
-  createVehiculo: async (vehiculo: CreateVehiculoPayload) => {
+  createVehiculo: async (vehiculo: CreateVehiculoPayload, imagenes: File[] = []) => {
     set({ createLoading: true, createError: null, createSuccess: false });
     try {
-      await vehiculosService.create(vehiculo);
+      const creado = await vehiculosService.create(vehiculo);
       set({ createSuccess: true });
+      // Las imágenes van aparte: si fallan, el vehículo igual quedó creado
+      if (imagenes.length > 0 && creado?.id_vehiculo) {
+        try {
+          await vehiculosService.subirImagenes(creado.id_vehiculo, imagenes);
+        } catch (errImg) {
+          const detalle = errImg instanceof Error ? errImg.message : 'error desconocido';
+          set({
+            createError:
+              'El vehículo se creó, pero las imágenes no se subieron: ' + detalle +
+              ' Podés agregarlas desde Editar.',
+          });
+        }
+      }
     } catch (error) {
       const message = mensajeDeError(error, 'Error al crear vehículo');
       set({ createError: message });

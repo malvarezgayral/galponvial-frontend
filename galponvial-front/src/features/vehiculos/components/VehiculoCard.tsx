@@ -2,6 +2,7 @@ import type { Vehiculo } from "../types";
 import { Button } from "@/shared/ui/Button";
 import { useAppStore } from "@/app/stores/appStore";
 import { useAdminPermissions } from "@/features/usuarios/hooks/useAdminPermissions";
+import { urlArchivo } from "@/features/gestion/services/gestionService";
 
 interface VehiculoCardProps {
   vehiculo: Vehiculo;
@@ -53,6 +54,21 @@ export const VehiculoCard: React.FC<VehiculoCardProps> = ({
           {vehiculo.status === "inactivo" && "✕"}
         </div>
       </div>
+
+      {/* Imágenes del vehículo (sin hueco si no tiene) */}
+      {vehiculo.imagenes && vehiculo.imagenes.length > 0 && (
+        <div className="flex gap-2 mt-5 mb-4">
+          {vehiculo.imagenes.map((img) => (
+            <img
+              key={img.id}
+              src={urlArchivo(img)}
+              alt={"Foto de " + vehiculo.nombre}
+              loading="lazy"
+              className="h-20 flex-1 min-w-0 rounded-md object-cover bg-[#2a2a2a]"
+            />
+          ))}
+        </div>
+      )}
 
       {/* Vehicle info */}
       <div className="mb-4">

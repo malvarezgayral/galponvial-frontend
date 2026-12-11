@@ -3,6 +3,9 @@ import { Button } from '@/shared/ui/Button';
 import { useVehiculosStore } from '../store';
 import { useJurisdicciones, dependenciasPorId } from '@/shared/hooks/useJurisdicciones';
 import type { Vehiculo, DropdownData } from '../types';
+import { vehiculosService } from '../services/vehiculosService';
+import { SelectorImagenes } from './SelectorImagenes';
+import { useAppStore } from '@/app/stores/appStore';
 
 interface EditVehiculoModalProps {
   isOpen: boolean;
@@ -20,7 +23,7 @@ export const EditVehiculoModal: React.FC<EditVehiculoModalProps> = ({
   dropdownData,
   onClose,
 }) => {
-  const { vehiculos, updateVehiculo } = useVehiculosStore();
+  const { vehiculos, updateVehiculo, fetchAllVehiculos } = useVehiculosStore();
 
   // Form state
   const [formData, setFormData] = useState<Partial<Vehiculo>>({});
@@ -35,6 +38,25 @@ export const EditVehiculoModal: React.FC<EditVehiculoModalProps> = ({
   const { jurisdicciones } = useJurisdicciones();
   const idJurisdiccionElegida = Number(formData.infoAdicional?.jurisdiccion?.id_jurisdiccion) || 0;
   const dependenciasDisponibles = dependenciasPorId(jurisdicciones, idJurisdiccionElegida);
+
+  // Imágenes: las nuevas se suben al guardar; quitar una ya subida es inmediato (solo superadmin)
+  const { user } = useAppStore();
+  const esSuperAdmin = !!user && 'rol' in user && user.rol === 'superadmin';
+  const [nuevasImagenes, setNuevasImagenes] = useState<File[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) setNuevasImagenes([]);
+  }, [isOpen]);
+
+  const quitarImagenExistente = async (imagenId: number) => {
+    setError(null);
+    try {
+      await vehiculosService.quitarImagen(imagenId);
+      await fetchAllVehiculos();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo quitar la imagen');
+    }
+  };
 
   // Initialize form when modal opens or vehicle changes
   useEffect(() => {
@@ -126,6 +148,16 @@ export const EditVehiculoModal: React.FC<EditVehiculoModalProps> = ({
 
     try {
       await updateVehiculo(vehiculo.id_vehiculo, formData);
+      if (nuevasImagenes.length > 0) {
+        try {
+          await vehiculosService.subirImagenes(vehiculo.id_vehiculo, nuevasImagenes);
+          setNuevasImagenes([]);
+          await fetchAllVehiculos();
+        } catch (errImg) {
+          const detalle = errImg instanceof Error ? errImg.message : 'error desconocido';
+          throw new Error('Los datos se guardaron, pero las imágenes no se subieron: ' + detalle);
+        }
+      }
       setSuccess(true);
       // Close modal after 1.5 seconds on success
       setTimeout(() => {
@@ -596,6 +628,17 @@ export const EditVehiculoModal: React.FC<EditVehiculoModalProps> = ({
               </div>
             </div>
 
+
+          {/* Imágenes (máximo 3) */}
+          <div className="grid grid-cols-1">
+            <SelectorImagenes
+              archivos={nuevasImagenes}
+              onChange={setNuevasImagenes}
+              existentes={vehiculo?.imagenes ?? []}
+              onQuitarExistente={esSuperAdmin ? quitarImagenExistente : undefined}
+              disabled={loading}
+            />
+          </div>
 
           {/* Buttons */}
           <div className="flex gap-4 mt-6 border-t pt-4">
