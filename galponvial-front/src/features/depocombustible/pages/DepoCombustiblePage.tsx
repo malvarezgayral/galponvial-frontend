@@ -289,7 +289,7 @@ export default function DepoCombustiblePage() {
                     vista === "lubricantes" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
                   }`}
                 >
-                  Registro de Lubricantes
+                  Entrega de Lubricante
                 </button>
               )}
               <button
