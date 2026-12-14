@@ -1,3 +1,4 @@
+import { useJurisdicciones, dependenciasPorNombre } from "@/shared/hooks/useJurisdicciones";
 import { useEffect, useState } from "react";
 import { useAppStore } from "@/app/stores/appStore";
 import { useAdminPermissions } from "../../usuarios/hooks/useAdminPermissions";
@@ -14,9 +15,6 @@ import StockLubricantePanel from "../components/StockLubricantePanel";
 import ListadoStockLubricantePanel from "../components/ListadoStockLubricantePanel";
 import EliminarEditarLubricantePanel from "../components/EliminarEditarLubricantePanel";
 import { lubricanteEntradaService } from "../services/lubricanteEntradaService";
-
-// Opciones del desplegable "Dirección". Completar cuando se definan.
-const OPCIONES_DIRECCION: string[] = [];
 
 interface FilaNueva {
   id: number;
@@ -69,6 +67,13 @@ export default function DepoCombustiblePage() {
   const [filtroUnidad, setFiltroUnidad] = useState("");
   const [filtroCantidad, setFiltroCantidad] = useState("");
   const [filtroTipo, setFiltroTipo] = useState("");
+  // Desplegable "Dirección": las Direcciones cargadas en la plataforma
+  const { jurisdicciones } = useJurisdicciones();
+  const OPCIONES_DIRECCION = jurisdicciones
+    .flatMap((j) => dependenciasPorNombre(jurisdicciones, j.nombre))
+    .map((d) => d.nombre)
+    .filter((n) => n.startsWith("Direcci\u00f3n "))
+    .sort((a, b) => a.localeCompare(b, "es"));
   const [filtroDireccion, setFiltroDireccion] = useState("");
   const [filtroLubricante, setFiltroLubricante] = useState("");
   const [filtrosAplicados, setFiltrosAplicados] = useState({
