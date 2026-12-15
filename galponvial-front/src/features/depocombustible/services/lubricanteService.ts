@@ -14,6 +14,8 @@ export interface Lubricante {
   tipo: string;
   direccion?: string;
   lubricante?: string;
+  cantidadGrasa?: number | null;
+  pesoGrasa?: number | null;
   observaciones?: string;
   created_at?: string;
 }
@@ -26,6 +28,8 @@ export interface CreateLubricantePayload {
   tipo: string;
   direccion?: string;
   lubricante?: string;
+  cantidadGrasa?: number | null;
+  pesoGrasa?: number | null;
   observaciones?: string;
 }
 
