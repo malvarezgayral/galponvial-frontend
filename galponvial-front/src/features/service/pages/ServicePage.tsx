@@ -337,9 +337,10 @@ export default function ServicePage() {
   return (
     <div className="space-y-6">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Service</h1>
-
-        <div className="flex flex-wrap gap-3 mt-4">
+        <div className="flex flex-wrap gap-x-10 gap-y-6 items-start">
+          <div className="flex flex-col gap-4">
+            <h1 className="text-3xl font-bold text-gray-900">Service</h1>
+            <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setVista("registro")}
             className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
@@ -367,6 +368,11 @@ export default function ServicePage() {
             Historial de Service
           </button>
 
+            </div>
+          </div>
+          <div className="flex flex-col gap-4">
+            <h2 className="text-3xl font-bold text-gray-900">Filtros</h2>
+            <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setVista("agregar-filtro")}
             className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
@@ -393,6 +399,8 @@ export default function ServicePage() {
           >
             Historial de Filtros
           </button>
+        </div>
+          </div>
         </div>
       </div>
 
