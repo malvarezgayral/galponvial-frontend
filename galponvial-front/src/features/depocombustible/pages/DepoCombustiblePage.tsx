@@ -25,6 +25,8 @@ interface FilaNueva {
   tipo: string;
   direccion: string;
   lubricante: string;
+  cantidadGrasa: string;
+  pesoGrasa: string;
   observaciones: string;
 }
 
@@ -37,8 +39,13 @@ const filaNuevaVacia = (id: number): FilaNueva => ({
   tipo: "",
   direccion: "",
   lubricante: "",
+  cantidadGrasa: "",
+  pesoGrasa: "",
   observaciones: "",
 });
+
+const aNumeroOpcional = (v: string | number | null | undefined): number | null =>
+  v === "" || v == null ? null : Number(v);
 
 type Vista = "lubricantes" | "listado-lubricantes" | "historial-lubricantes" | "agregar-lubricante" | "editar-lubricante" | "stock" | "listado-stock";
 
@@ -160,6 +167,8 @@ export default function DepoCombustiblePage() {
           tipo: f.tipo,
           direccion: f.direccion || undefined,
           lubricante: f.lubricante || undefined,
+          cantidadGrasa: aNumeroOpcional(f.cantidadGrasa),
+          pesoGrasa: aNumeroOpcional(f.pesoGrasa),
           observaciones: f.observaciones || undefined,
         };
         await lubricanteService.create(payload);
@@ -202,6 +211,8 @@ export default function DepoCombustiblePage() {
         tipo: borrador.tipo,
         direccion: borrador.direccion || undefined,
         lubricante: borrador.lubricante || undefined,
+        cantidadGrasa: aNumeroOpcional(borrador.cantidadGrasa),
+        pesoGrasa: aNumeroOpcional(borrador.pesoGrasa),
         observaciones: borrador.observaciones || undefined,
       });
       setFilaEditando(null);
@@ -388,6 +399,8 @@ export default function DepoCombustiblePage() {
                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Chofer</th>
                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Dirección</th>
                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Lubricante</th>
+                <th className="px-3 py-3 text-left font-semibold text-gray-600">Cant. grasa</th>
+                <th className="px-3 py-3 text-left font-semibold text-gray-600">Peso grasa (kg)</th>
                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Observaciones</th>
                 <th className="px-3 py-3 text-right font-semibold text-gray-600"></th>
               </tr>
@@ -475,6 +488,26 @@ export default function DepoCombustiblePage() {
                       ))}
                     </select>
                   </td>
+<td className="px-3 py-2">
+  <input
+    type="number"
+    min={0}
+    step="any"
+    value={fila.cantidadGrasa}
+    onChange={(e) => actualizarFila(fila.id, "cantidadGrasa", e.target.value)}
+    className="border border-gray-300 rounded-md px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500 w-24"
+  />
+</td>
+<td className="px-3 py-2">
+  <input
+    type="number"
+    min={0}
+    step="any"
+    value={fila.pesoGrasa}
+    onChange={(e) => actualizarFila(fila.id, "pesoGrasa", e.target.value)}
+    className="border border-gray-300 rounded-md px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500 w-24"
+  />
+</td>
                   <td className="px-3 py-2">
                     <textarea
                       placeholder="Observaciones..."
@@ -528,6 +561,8 @@ export default function DepoCombustiblePage() {
                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Chofer</th>
                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Dirección</th>
                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Lubricante</th>
+                <th className="px-3 py-3 text-left font-semibold text-gray-600">Cant. grasa</th>
+                <th className="px-3 py-3 text-left font-semibold text-gray-600">Peso grasa (kg)</th>
                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Observaciones</th>
                 <th className="px-3 py-3 text-right font-semibold text-gray-600">Acciones</th>
               </tr>
@@ -535,12 +570,12 @@ export default function DepoCombustiblePage() {
             <tbody className="divide-y divide-gray-100">
               {cargando && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-6 text-center text-gray-400">Cargando...</td>
+                  <td colSpan={11} className="px-3 py-6 text-center text-gray-400">Cargando...</td>
                 </tr>
               )}
               {!cargando && lubricantes.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-6 text-center text-gray-400">
+                  <td colSpan={11} className="px-3 py-6 text-center text-gray-400">
                     Todavía no hay lubricantes cargados.
                   </td>
                 </tr>
@@ -646,6 +681,34 @@ export default function DepoCombustiblePage() {
                         mostrado.lubricante || "-"
                       )}
                     </td>
+<td className="px-3 py-2">
+  {editando ? (
+    <input
+      type="number"
+      min={0}
+      step="any"
+      value={mostrado.cantidadGrasa ?? ""}
+      onChange={(e) => updateBorrador("cantidadGrasa", e.target.value === "" ? null : Number(e.target.value))}
+      className="border border-blue-300 rounded-md px-2 py-1.5 text-sm w-24"
+    />
+  ) : (
+    mostrado.cantidadGrasa ?? "-"
+  )}
+</td>
+<td className="px-3 py-2">
+  {editando ? (
+    <input
+      type="number"
+      min={0}
+      step="any"
+      value={mostrado.pesoGrasa ?? ""}
+      onChange={(e) => updateBorrador("pesoGrasa", e.target.value === "" ? null : Number(e.target.value))}
+      className="border border-blue-300 rounded-md px-2 py-1.5 text-sm w-24"
+    />
+  ) : (
+    mostrado.pesoGrasa ?? "-"
+  )}
+</td>
                     <td className="px-3 py-2">
                       {editando ? (
                         <textarea
@@ -835,6 +898,8 @@ export default function DepoCombustiblePage() {
                   <th className="px-3 py-3 text-left font-semibold text-gray-600">Chofer</th>
                   <th className="px-3 py-3 text-left font-semibold text-gray-600">Dirección</th>
                   <th className="px-3 py-3 text-left font-semibold text-gray-600">Lubricante</th>
+                  <th className="px-3 py-3 text-left font-semibold text-gray-600">Cant. grasa</th>
+                  <th className="px-3 py-3 text-left font-semibold text-gray-600">Peso grasa (kg)</th>
                   <th className="px-3 py-3 text-left font-semibold text-gray-600">Observaciones</th>
                 </tr>
               </thead>
@@ -848,12 +913,14 @@ export default function DepoCombustiblePage() {
                     <td className="px-3 py-2">{l.tipo || "-"}</td>
                     <td className="px-3 py-2">{l.direccion || "-"}</td>
                     <td className="px-3 py-2">{l.lubricante || "-"}</td>
+                    <td className="px-3 py-2">{l.cantidadGrasa ?? "-"}</td>
+                    <td className="px-3 py-2">{l.pesoGrasa ?? "-"}</td>
                     <td className="px-3 py-2">{l.observaciones || "-"}</td>
                   </tr>
                 ))}
                 {historialFiltrado.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-3 py-6 text-center text-gray-400">
+                    <td colSpan={10} className="px-3 py-6 text-center text-gray-400">
                       No se encontraron lubricantes con los filtros aplicados.
                     </td>
                   </tr>
