@@ -9,7 +9,7 @@ import {
   type Lubricante,
   type CreateLubricantePayload,
 } from "../services/lubricanteService";
-import { CHOFERES } from "../../servicios/choferes";
+import { registroService } from "../../documentacionpersonal/services/personalService";
 import AgregarLubricantePanel from "../components/AgregarLubricantePanel";
 import StockLubricantePanel from "../components/StockLubricantePanel";
 import ListadoStockLubricantePanel from "../components/ListadoStockLubricantePanel";
@@ -67,6 +67,40 @@ export default function DepoCombustiblePage() {
 
   const [filaEditando, setFilaEditando] = useState<number | null>(null);
   const [borrador, setBorrador] = useState<Lubricante | null>(null);
+
+  // Choferes de Personal > Registro Administrativo (Tipo de cargo "Chofer").
+  // Se sigue guardando el nombre completo como texto en "tipo", igual que antes.
+  const [choferes, setChoferes] = useState<string[]>([]);
+  useEffect(() => {
+    registroService
+      .getChoferes()
+      .then((lista) => {
+        const ordenados = [...lista].sort(
+          (a, b) =>
+            (a.apellido ?? "").localeCompare(b.apellido ?? "", "es", { sensitivity: "base" }) ||
+            (a.nombre ?? "").localeCompare(b.nombre ?? "", "es", { sensitivity: "base" }),
+        );
+        const nombres: string[] = [];
+        for (const c of ordenados) {
+          const nombre = `${c.nombre ?? ""} ${c.apellido ?? ""}`.trim();
+          if (nombre !== "" && nombres.indexOf(nombre) === -1) nombres.push(nombre);
+        }
+        setChoferes(nombres);
+      })
+      .catch(() => setChoferes([]));
+  }, []);
+  // Si una entrega vieja tiene un chofer que ya no está en la lista, se agrega para no perderlo
+  const opcionesChofer = (actual?: string | null): string[] =>
+    actual && choferes.indexOf(actual) === -1 ? [actual, ...choferes] : choferes;
+  // Para filtrar: los de Personal y también los que figuran en entregas ya guardadas
+  const choferesFiltro = (): string[] => {
+    const todos = [...choferes];
+    for (const l of lubricantes) {
+      const n = (l.tipo ?? "").trim();
+      if (n !== "" && todos.indexOf(n) === -1) todos.push(n);
+    }
+    return todos;
+  };
 
   const [filtroDesde, setFiltroDesde] = useState("");
   const [filtroHasta, setFiltroHasta] = useState("");
@@ -454,8 +488,8 @@ export default function DepoCombustiblePage() {
                       onChange={(e) => actualizarFila(fila.id, "tipo", e.target.value)}
                       className="border border-gray-300 rounded-md px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40"
                     >
-                      <option value="">Seleccionar chofer...</option>
-                      {CHOFERES.map((chofer) => (
+                      <option value="">{choferes.length > 0 ? "Seleccionar chofer..." : "Sin choferes cargados en Personal"}</option>
+                      {opcionesChofer(fila.tipo).map((chofer) => (
                         <option key={chofer} value={chofer}>
                           {chofer}
                         </option>
@@ -636,8 +670,8 @@ export default function DepoCombustiblePage() {
                           onChange={(e) => updateBorrador("tipo", e.target.value)}
                           className="border border-blue-300 rounded-md px-2 py-1.5 text-sm w-40"
                         >
-                          <option value="">Seleccionar chofer...</option>
-                          {CHOFERES.map((chofer) => (
+                          <option value="">{choferes.length > 0 ? "Seleccionar chofer..." : "Sin choferes cargados en Personal"}</option>
+                          {opcionesChofer(mostrado.tipo).map((chofer) => (
                             <option key={chofer} value={chofer}>
                               {chofer}
                             </option>
@@ -835,7 +869,7 @@ export default function DepoCombustiblePage() {
                   className="border border-gray-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-44"
                 >
                   <option value="">— Seleccionar —</option>
-                  {CHOFERES.map((chofer) => (
+                  {choferesFiltro().map((chofer) => (
                     <option key={chofer} value={chofer}>
                       {chofer}
                     </option>
