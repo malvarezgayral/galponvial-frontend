@@ -23,6 +23,17 @@ function mensajeImagenes(e: unknown): string {
   return m || (e instanceof Error ? e.message : 'Error desconocido');
 }
 
+// Licencia del conductor, categoría, clase y vencimiento son opcionales.
+// Si quedan vacíos se mandan como null: un "" en la columna date de la base da error.
+const CAMPOS_LICENCIA = ['licencia_conductor', 'licencia_categoria', 'licencia_clase', 'licencia_vencimiento'];
+const licenciasVaciasANull = (info: object): Record<string, unknown> => {
+  const copia: Record<string, unknown> = { ...info };
+  for (const campo of CAMPOS_LICENCIA) {
+    if (copia[campo] === '') copia[campo] = null;
+  }
+  return copia;
+};
+
 /**
  * Transform CreateVehiculoPayload to backend format
  * Converts jurisdiccion object to id_jurisdiccion
@@ -41,7 +52,7 @@ const transformVehiculoPayload = (
     uso_combustible: vehiculo.uso_combustible,
     uso_km: vehiculo.uso_km,
     dependencia: vehiculo.dependencia,
-    infoAdicional: {
+    infoAdicional: licenciasVaciasANull({
       numero_motor: vehiculo.infoAdicional.numero_motor,
       numero_chasis: vehiculo.infoAdicional.numero_chasis,
       tipo_combustible: vehiculo.infoAdicional.tipo_combustible,
@@ -54,7 +65,7 @@ const transformVehiculoPayload = (
       seguro_empresa: vehiculo.infoAdicional.seguro_empresa,
       poliza: vehiculo.infoAdicional.poliza,
       id_jurisdiccion: vehiculo.infoAdicional.jurisdiccion.id_jurisdiccion,
-    },
+    }),
   };
 };
 
@@ -71,7 +82,7 @@ const transformUpdatePayload = (vehiculo: Partial<Vehiculo>): Record<string, unk
     ...vehiculo,
     dependencia: vehiculo.dependencia,
     infoAdicional: {
-      ...vehiculo.infoAdicional,
+      ...licenciasVaciasANull(vehiculo.infoAdicional),
       id_jurisdiccion: vehiculo.infoAdicional.jurisdiccion
         ? vehiculo.infoAdicional.jurisdiccion.id_jurisdiccion
         : undefined,
