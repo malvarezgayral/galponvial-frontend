@@ -89,9 +89,6 @@ export default function DepoCombustiblePage() {
       })
       .catch(() => setChoferes([]));
   }, []);
-  // Si una entrega vieja tiene un chofer que ya no está en la lista, se agrega para no perderlo
-  const opcionesChofer = (actual?: string | null): string[] =>
-    actual && choferes.indexOf(actual) === -1 ? [actual, ...choferes] : choferes;
   // Para filtrar: los de Personal y también los que figuran en entregas ya guardadas
   const choferesFiltro = (): string[] => {
     const todos = [...choferes];
@@ -483,18 +480,20 @@ export default function DepoCombustiblePage() {
                     />
                   </td>
                   <td className="px-3 py-2">
-                    <select
+                    <>
+                    <input
+                      list={`choferes-carga-${fila.id}`}
                       value={fila.tipo}
                       onChange={(e) => actualizarFila(fila.id, "tipo", e.target.value)}
+                      placeholder={choferes.length > 0 ? "Escribí o elegí un chofer" : "Escribí el nombre del chofer"}
                       className="border border-gray-300 rounded-md px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40"
-                    >
-                      <option value="">{choferes.length > 0 ? "Seleccionar chofer..." : "Sin choferes cargados en Personal"}</option>
-                      {opcionesChofer(fila.tipo).map((chofer) => (
-                        <option key={chofer} value={chofer}>
-                          {chofer}
-                        </option>
+                    />
+                    <datalist id={`choferes-carga-${fila.id}`}>
+                      {choferes.map((chofer) => (
+                        <option key={chofer} value={chofer} />
                       ))}
-                    </select>
+                    </datalist>
+                  </>
                   </td>
                   <td className="px-3 py-2">
                     <select
@@ -665,18 +664,20 @@ export default function DepoCombustiblePage() {
                     </td>
                     <td className="px-3 py-2">
                       {editando ? (
-                        <select
+                        <>
+                        <input
+                          list="choferes-edicion"
                           value={mostrado.tipo}
                           onChange={(e) => updateBorrador("tipo", e.target.value)}
+                          placeholder={choferes.length > 0 ? "Escribí o elegí un chofer" : "Escribí el nombre del chofer"}
                           className="border border-blue-300 rounded-md px-2 py-1.5 text-sm w-40"
-                        >
-                          <option value="">{choferes.length > 0 ? "Seleccionar chofer..." : "Sin choferes cargados en Personal"}</option>
-                          {opcionesChofer(mostrado.tipo).map((chofer) => (
-                            <option key={chofer} value={chofer}>
-                              {chofer}
-                            </option>
+                        />
+                        <datalist id="choferes-edicion">
+                          {choferes.map((chofer) => (
+                            <option key={chofer} value={chofer} />
                           ))}
-                        </select>
+                        </datalist>
+                      </>
                       ) : (
                         mostrado.tipo || "-"
                       )}
