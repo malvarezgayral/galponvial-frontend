@@ -11,6 +11,11 @@ import type { RecordatorioResponse } from '../types';
  * Componente para mostrar los recordatorios del usuario actual
  * Permite editar, eliminar uno o todos los recordatorios
  */
+// Mismo criterio que "¡Vencido!" en RecordatorioCard: la fecha y hora ya pasaron.
+// El admin solo puede eliminar los vencidos; el superadmin, cualquiera (el back también lo controla).
+const estaVencido = (r: RecordatorioResponse): boolean =>
+  !!r.fecha && new Date(r.fecha.replace(' ', 'T')).getTime() <= Date.now();
+
 export const MisRecordatorios: React.FC = () => {
   const { user } = useAppStore();
   const { isSuperAdmin } = useAdminPermissions();
@@ -98,7 +103,11 @@ export const MisRecordatorios: React.FC = () => {
       setShowDeleteModal(false);
       setRecordatorioToDelete(null);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error al eliminar recordatorio';
+      // Si el back explica el motivo (por ejemplo, que no está vencido), mostrarlo
+      const delBack = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+      const errorMessage =
+        (Array.isArray(delBack) ? delBack.join(' ') : delBack) ||
+        (err instanceof Error ? err.message : 'Error al eliminar recordatorio');
       setError(errorMessage);
     } finally {
       setLoadingAction(false);
@@ -244,7 +253,7 @@ export const MisRecordatorios: React.FC = () => {
               key={recordatorio.id}
               recordatorio={recordatorio}
               onEdit={handleEditClick}
-              onDelete={isSuperAdmin() ? handleDeleteClick : undefined}
+              onDelete={isSuperAdmin() || estaVencido(recordatorio) ? handleDeleteClick : undefined}
             />
           ))}
         </div>
