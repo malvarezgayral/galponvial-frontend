@@ -27,7 +27,7 @@ const Navbar = () => {
   const { conteo } = useNoLeidas(esAdmin);
   const chatNoLeidos = useChatNoLeidos(esAdmin);
   // Un admin acotado a Almacén solo cuenta los tipos que ve en las pestañas
-  const TIPOS_ALMACEN = ['almacen', 'recordatorio', 'privada', 'combustible-carro'];
+  const TIPOS_ALMACEN = ['almacen', 'recordatorio', 'privada', 'combustible-carro', 'vehiculos'];
   const noLeidas = Object.entries(conteo)
     .filter(([tipo]) => hasFullAccess() || TIPOS_ALMACEN.includes(tipo))
     .reduce((suma, [, n]) => suma + n, 0);
