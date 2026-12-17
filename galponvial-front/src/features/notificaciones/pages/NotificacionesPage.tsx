@@ -23,10 +23,11 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "recordatorio", label: "Recordatorios" },
   { key: "reparacion", label: "Reparación" },
   { key: "service", label: "Service" },
+  { key: "vehiculos", label: "Vehículos" },
 ];
 
 // Tabs visibles para un admin acotado a Almacén (sin acceso global all:read/all:write)
-const TABS_ALMACEN: Tab[] = ["almacen", "personal", "recordatorio", "privada", "reparacion", "incidentes", "combustible-carro"];
+const TABS_ALMACEN: Tab[] = ["almacen", "personal", "recordatorio", "privada", "reparacion", "incidentes", "combustible-carro", "vehiculos"];
 
 export default function NotificacionesPage() {
   const { hasFullAccess, hasPermission, isSuperAdmin } = useAdminPermissions();
@@ -77,6 +78,8 @@ export default function NotificacionesPage() {
         case "gestion":
           // Sin comodín: superadmin (ya devolvió true arriba) o quien tenga gestion:read
           return hasPermission("gestion:read");
+        case "vehiculos":
+          return acceso || hasPermission("vehiculos:read") || hasPermission("vehiculos:write");
         case "recordatorio":
           return true;
         case "privada":

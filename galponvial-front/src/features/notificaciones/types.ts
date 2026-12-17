@@ -12,7 +12,8 @@ export type Tab =
   | "privada"
   | "chats"
   | "almacen"
-  | "gestion";
+  | "gestion"
+  | "vehiculos";
 
 export interface Notificacion {
   id: number;
