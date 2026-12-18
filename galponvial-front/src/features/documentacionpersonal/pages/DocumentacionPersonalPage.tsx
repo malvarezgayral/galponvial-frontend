@@ -285,15 +285,13 @@ const DocumentacionPersonalPage = () => {
   return (
     <div className="space-y-6">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Listado Personal de la Dirección Vial</h1>
-
-        <div className="flex flex-nowrap gap-6 mt-4 overflow-x-auto pb-2">
+        <div className="flex flex-nowrap gap-10 overflow-x-auto pb-2">
           {[
             { titulo: 'Documentación Personal', grupo: botones.filter((b) => b.key.endsWith('-doc')) },
             { titulo: 'Registro Administrativo', grupo: botones.filter((b) => b.key.endsWith('-registro')) },
           ].map(({ titulo, grupo }, i) => (
-            <div key={titulo} className={i > 0 ? 'border-l border-gray-300 pl-6' : ''}>
-              <h2 className="text-lg font-bold text-gray-900 mb-2 whitespace-nowrap">{titulo}</h2>
+            <div key={titulo} className={i > 0 ? 'border-l border-gray-300 pl-10' : ''}>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4 whitespace-nowrap">{titulo}</h2>
               <div className="flex flex-nowrap gap-3">
                 {grupo.map(({ key, label }) => (
                   <button
