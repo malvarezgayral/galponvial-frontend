@@ -33,8 +33,8 @@ export default function PrivadoPage() {
               key={b.key}
               type="button"
               onClick={() => setVista(b.key)}
-              className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-                vista === b.key ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+              className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                vista === b.key ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
               }`}
             >
               {b.label}

@@ -343,8 +343,8 @@ export default function ServicePage() {
             <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setVista("registro")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "registro" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "registro" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Registro de Service
@@ -352,8 +352,8 @@ export default function ServicePage() {
 
           <button
             onClick={() => setVista("listado")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "listado" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "listado" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Listado de Service
@@ -361,8 +361,8 @@ export default function ServicePage() {
 
           <button
             onClick={() => setVista("historial")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "historial" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "historial" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Historial de Service
@@ -375,8 +375,8 @@ export default function ServicePage() {
             <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setVista("agregar-filtro")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "agregar-filtro" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "agregar-filtro" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Agregar Filtro
@@ -384,8 +384,8 @@ export default function ServicePage() {
 
           <button
             onClick={() => setVista("listado-filtros")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "listado-filtros" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "listado-filtros" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Listado de Filtros
@@ -393,8 +393,8 @@ export default function ServicePage() {
 
           <button
             onClick={() => setVista("filtros")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "filtros" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "filtros" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Historial de Filtros

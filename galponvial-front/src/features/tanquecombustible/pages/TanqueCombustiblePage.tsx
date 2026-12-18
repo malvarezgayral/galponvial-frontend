@@ -66,8 +66,8 @@ const TanqueCombustiblePage = () => {
         <div className="flex flex-wrap gap-3 mt-4">
           <button
             onClick={() => setVista("registro")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "registro" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "registro" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Registro de movimientos del tanque
@@ -75,8 +75,8 @@ const TanqueCombustiblePage = () => {
 
           <button
             onClick={() => setVista("visualizar-tanque")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "visualizar-tanque" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "visualizar-tanque" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Visualizar Tanque
@@ -84,8 +84,8 @@ const TanqueCombustiblePage = () => {
 
           <button
             onClick={() => setVista("historial-tanque")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "historial-tanque" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "historial-tanque" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Historial Tanque

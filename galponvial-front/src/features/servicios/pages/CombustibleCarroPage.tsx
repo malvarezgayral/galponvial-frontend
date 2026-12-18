@@ -233,9 +233,9 @@ const CombustibleCarroPage: React.FC = () => {
   };
 
   const navActive =
-    'px-7 py-3 rounded-lg bg-[#0062e3] text-white text-base font-semibold hover:bg-[#0054c2] transition-colors duration-200 cursor-pointer';
+    'px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer bg-blue-600 text-white shadow';
   const navInactive =
-    'px-7 py-3 rounded-lg bg-gray-200 text-gray-700 text-base font-semibold hover:bg-gray-300 transition-colors duration-200 cursor-pointer';
+    'px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer text-gray-700 hover:bg-gray-200';
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-secondary)] py-8 px-4">

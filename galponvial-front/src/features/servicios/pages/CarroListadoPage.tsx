@@ -33,9 +33,9 @@ const contiene = (valor: string | null | undefined, filtro: string) =>
   !filtro || (valor ?? '').toLowerCase().includes(filtro.toLowerCase());
 
 const navActive =
-  'px-7 py-3 rounded-lg bg-[#0062e3] text-white text-base font-semibold hover:bg-[#0054c2] transition-colors duration-200 cursor-pointer';
+  'px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer bg-blue-600 text-white shadow';
 const navInactive =
-  'px-7 py-3 rounded-lg bg-gray-200 text-gray-700 text-base font-semibold hover:bg-gray-300 transition-colors duration-200 cursor-pointer';
+  'px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer text-gray-700 hover:bg-gray-200';
 const inputCls = 'w-full border border-gray-300 rounded-md px-3 py-2 text-sm';
 const labelCls = 'block text-sm text-[var(--color-text-secondary)] mb-1';
 const thCls = 'text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap';

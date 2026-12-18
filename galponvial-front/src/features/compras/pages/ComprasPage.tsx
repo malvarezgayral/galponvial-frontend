@@ -319,32 +319,32 @@ export default function ComprasPage() {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setVista("presupuestos")}
-            className={`px-4 py-2 rounded font-medium text-white transition-colors ${
-              vista === "presupuestos" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "presupuestos" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Presupuestos
           </button>
           <button
             onClick={() => setVista("suministro")}
-            className={`px-4 py-2 rounded font-medium text-white transition-colors ${
-              vista === "suministro" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "suministro" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Suministro
           </button>
           <button
             onClick={() => setVista("historial-presupuestos")}
-            className={`px-4 py-2 rounded font-medium text-white transition-colors ${
-              vista === "historial-presupuestos" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "historial-presupuestos" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Historial de Presupuestos
           </button>
           <button
             onClick={() => setVista("historial")}
-            className={`px-4 py-2 rounded font-medium text-white transition-colors ${
-              vista === "historial" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "historial" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Historial de Compras

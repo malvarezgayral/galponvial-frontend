@@ -93,19 +93,19 @@ const ListadoCargasPage = () => {
         <div className="flex flex-nowrap gap-3 mb-6 overflow-x-auto pb-1">
           <button
             onClick={() => navigate('/servicios/combustible')}
-            className="px-7 py-3 rounded-lg bg-gray-200 text-gray-700 text-base font-semibold hover:bg-gray-300 transition-colors duration-200 cursor-pointer"
+            className="px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer text-gray-700 hover:bg-gray-200"
           >
             Carga de Combustible
           </button>
           <button
             onClick={() => navigate('/servicios/combustible/listado')}
-            className="px-7 py-3 rounded-lg bg-[#0062e3] text-white text-base font-semibold hover:bg-[#0054c2] transition-colors duration-200 cursor-pointer"
+            className="px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer bg-blue-600 text-white shadow"
           >
             Listado Cargas
           </button>
           <button
             onClick={() => navigate('/servicios/combustible/historial')}
-            className="px-7 py-3 rounded-lg bg-gray-200 text-gray-700 text-base font-semibold hover:bg-gray-300 transition-colors duration-200 cursor-pointer"
+            className="px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer text-gray-700 hover:bg-gray-200"
           >
             Historial de carga de combustible
           </button>

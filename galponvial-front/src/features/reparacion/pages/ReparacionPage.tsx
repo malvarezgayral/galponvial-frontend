@@ -237,24 +237,24 @@ export default function ReparacionPage() {
         <div className="flex flex-wrap gap-3 mt-4">
           <button
             onClick={() => setVista("registro")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "registro" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "registro" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Registro de Reparaciones
           </button>
           <button
             onClick={() => setVista("listado")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "listado" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "listado" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Listado de Reparaciones
           </button>
           <button
             onClick={() => setVista("historial")}
-            className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-              vista === "historial" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+              vista === "historial" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
             }`}
           >
             Historial de Reparaciones
