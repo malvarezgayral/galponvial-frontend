@@ -46,10 +46,10 @@ export default function VehiculosPage() {
         {canWrite && (
         <button
           onClick={() => cambiarSeccion('administrar')}
-          className={`px-6 py-2 font-semibold rounded-lg transition-colors cursor-pointer ${
+          className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeSection === 'administrar'
-              ? 'bg-[#0062e3] text-white'
-              : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
+              ? 'bg-blue-600 text-white shadow'
+              : 'text-gray-700 hover:bg-gray-200'
           }`}
         >
           Administrar vehículos
@@ -57,40 +57,40 @@ export default function VehiculosPage() {
         )}
         <button
           onClick={() => cambiarSeccion('visualizar')}
-          className={`px-6 py-2 font-semibold rounded-lg transition-colors ${
+          className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeSection === 'visualizar'
-              ? 'bg-[#0062e3] text-white'
-              : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
+              ? 'bg-blue-600 text-white shadow'
+              : 'text-gray-700 hover:bg-gray-200'
           }`}
         >
           Visualizar vehículos
         </button>
         <button
           onClick={() => cambiarSeccion('activos')}
-          className={`px-6 py-2 font-semibold rounded-lg transition-colors cursor-pointer ${
+          className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeSection === 'activos'
-              ? 'bg-[#0062e3] text-white'
-              : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
+              ? 'bg-blue-600 text-white shadow'
+              : 'text-gray-700 hover:bg-gray-200'
           }`}
         >
           Activos
         </button>
         <button
           onClick={() => cambiarSeccion('inactivos')}
-          className={`px-6 py-2 font-semibold rounded-lg transition-colors cursor-pointer ${
+          className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeSection === 'inactivos'
-              ? 'bg-[#0062e3] text-white'
-              : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
+              ? 'bg-blue-600 text-white shadow'
+              : 'text-gray-700 hover:bg-gray-200'
           }`}
         >
           Inactivos
         </button>
         <button
           onClick={() => cambiarSeccion('en-reparacion')}
-          className={`px-6 py-2 font-semibold rounded-lg transition-colors cursor-pointer ${
+          className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeSection === 'en-reparacion'
-              ? 'bg-[#0062e3] text-white'
-              : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
+              ? 'bg-blue-600 text-white shadow'
+              : 'text-gray-700 hover:bg-gray-200'
           }`}
         >
           En Reparación
@@ -98,10 +98,10 @@ export default function VehiculosPage() {
         {canWrite && (
           <button
             onClick={() => cambiarSeccion('relaciones')}
-            className={`px-6 py-2 font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
               activeSection === 'relaciones'
-                ? 'bg-[#0062e3] text-white'
-                : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
+                ? 'bg-blue-600 text-white shadow'
+                : 'text-gray-700 hover:bg-gray-200'
             }`}
           >
             Relaciones Usuario-Vehículo

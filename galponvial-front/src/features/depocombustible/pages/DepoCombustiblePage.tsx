@@ -327,8 +327,8 @@ export default function DepoCombustiblePage() {
               {puedeEscribir && (
                 <button
                   onClick={() => setVista("lubricantes")}
-                  className={`px-3 py-2 whitespace-nowrap rounded-lg text-white font-medium transition-colors ${
-                    vista === "lubricantes" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+                  className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                    vista === "lubricantes" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   Entrega de Lubricante
@@ -336,16 +336,16 @@ export default function DepoCombustiblePage() {
               )}
               <button
                 onClick={() => setVista("listado-lubricantes")}
-                className={`px-3 py-2 whitespace-nowrap rounded-lg text-white font-medium transition-colors ${
-                  vista === "listado-lubricantes" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+                className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  vista === "listado-lubricantes" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
                 }`}
               >
                 Control de Lubricantes
               </button>
               <button
                 onClick={() => setVista("historial-lubricantes")}
-                className={`px-3 py-2 whitespace-nowrap rounded-lg text-white font-medium transition-colors ${
-                  vista === "historial-lubricantes" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+                className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  vista === "historial-lubricantes" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
                 }`}
               >
                 Historial de Lubricantes
@@ -360,8 +360,8 @@ export default function DepoCombustiblePage() {
               {puedeEscribir && (
                 <button
                   onClick={() => setVista("agregar-lubricante")}
-                  className={`px-3 py-2 whitespace-nowrap rounded-lg text-white font-medium transition-colors ${
-                    vista === "agregar-lubricante" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+                  className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                    vista === "agregar-lubricante" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   Agregar Lubricante
@@ -370,8 +370,8 @@ export default function DepoCombustiblePage() {
               {puedeEscribir && (
                 <button
                   onClick={() => setVista("editar-lubricante")}
-                  className={`px-3 py-2 whitespace-nowrap rounded-lg text-white font-medium transition-colors ${
-                    vista === "editar-lubricante" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+                  className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                    vista === "editar-lubricante" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   Eliminar/Editar Lubricante
@@ -379,16 +379,16 @@ export default function DepoCombustiblePage() {
               )}
               <button
                 onClick={() => setVista("listado-stock")}
-                className={`px-3 py-2 whitespace-nowrap rounded-lg text-white font-medium transition-colors ${
-                  vista === "listado-stock" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+                className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  vista === "listado-stock" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
                 }`}
               >
                 Listado Stock de Lubricantes
               </button>
               <button
                 onClick={() => setVista("stock")}
-                className={`px-3 py-2 whitespace-nowrap rounded-lg text-white font-medium transition-colors ${
-                  vista === "stock" ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+                className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  vista === "stock" ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
                 }`}
               >
                 Stock Lubricantes (Consumo)

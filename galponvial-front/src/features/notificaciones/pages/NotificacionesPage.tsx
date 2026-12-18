@@ -150,8 +150,8 @@ export default function NotificacionesPage() {
                   .catch(() => undefined)
                   .finally(() => window.dispatchEvent(new Event(REFRESCAR_NO_LEIDAS)));
               }}
-              className={`px-5 py-2 rounded-lg text-white font-medium transition-colors ${
-                tab === t.key ? "bg-[#0062e3]" : "bg-gray-400 hover:bg-gray-500"
+              className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
+                tab === t.key ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
               }`}
             >
               {t.label}
