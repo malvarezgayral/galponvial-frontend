@@ -311,7 +311,7 @@ export const registroService = {
 };
 
 // ---------- Archivos de documentación personal (carpeta privada) ----------
-export type TipoArchivoPersonal = 'dni' | 'cuil' | 'certificado';
+export type TipoArchivoPersonal = 'dni' | 'cuil' | 'certificado' | 'licencia_conducir';
 
 export interface ArchivoPersonalDto {
   id: number;
