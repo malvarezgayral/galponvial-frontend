@@ -33,8 +33,9 @@ const ETIQUETA_TIPO: Record<string, string> = {
   dni: 'DNI',
   cuil: 'CUIL',
   certificado: 'Certificado',
+  licencia_conducir: 'Carnet de Conducir',
 };
-const TIPOS_ARCHIVO: TipoArchivoPersonal[] = ['dni', 'cuil', 'certificado'];
+const TIPOS_ARCHIVO: TipoArchivoPersonal[] = ['dni', 'cuil', 'certificado', 'licencia_conducir'];
 const ACCEPT_ARCHIVOS = '.pdf,.jpg,.jpeg,.png,.doc,.docx';
 
 function ArchivosCelda({
