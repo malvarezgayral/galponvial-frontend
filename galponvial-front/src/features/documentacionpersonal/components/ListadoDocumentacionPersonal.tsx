@@ -40,79 +40,76 @@ const ACCEPT_ARCHIVOS = '.pdf,.jpg,.jpeg,.png,.doc,.docx';
 
 function ArchivosCelda({
   archivos,
-  editando,
+  puedeEscribir,
   onAbrir,
   onSubir,
   onEliminar,
 }: {
   archivos: ArchivoPersonalDto[];
-  editando: boolean;
+  puedeEscribir: boolean;
   onAbrir?: (archivoId: number) => void;
   onSubir?: (tipo: TipoArchivoPersonal, file: File) => void;
   onEliminar?: (archivoId: number) => void;
 }) {
-  const [tipoNuevo, setTipoNuevo] = useState<TipoArchivoPersonal>('dni');
-  const etiqueta = (a: ArchivoPersonalDto, i: number) => {
-    const base = ETIQUETA_TIPO[a.tipo] ?? a.tipo;
-    const total = archivos.filter((b) => b.tipo === a.tipo).length;
-    const n = archivos.slice(0, i + 1).filter((b) => b.tipo === a.tipo).length;
-    return total > 1 ? `${base} ${n}` : base;
-  };
+  // Siempre se muestran los 4 tipos: con archivo -> Ver (y quitar); sin archivo -> Subir
   return (
-    <div className="flex flex-col gap-1 min-w-[150px]">
-      {archivos.length === 0 && !editando && <span className="text-gray-400">—</span>}
-      {archivos.map((a, i) => (
-        <div key={a.id} className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onAbrir?.(a.id)}
-            title={a.nombreOriginal}
-            className="text-blue-600 hover:text-blue-800 hover:underline text-sm text-left"
-          >
-            {etiqueta(a, i)}
-          </button>
-          {editando && onEliminar && (
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm(`¿Quitar el archivo "${a.nombreOriginal}"?`)) onEliminar(a.id);
-              }}
-              className="text-gray-400 hover:text-red-600 text-sm"
-              aria-label={`Quitar ${a.nombreOriginal}`}
-            >
-              ×
-            </button>
-          )}
-        </div>
-      ))}
-      {editando && onSubir && (
-        <div className="flex items-center gap-1 mt-1">
-          <select
-            value={tipoNuevo}
-            onChange={(e) => setTipoNuevo(e.target.value as TipoArchivoPersonal)}
-            className="border border-blue-300 rounded px-1 py-1 text-xs bg-white"
-          >
-            {TIPOS_ARCHIVO.map((t) => (
-              <option key={t} value={t}>
-                {ETIQUETA_TIPO[t]}
-              </option>
-            ))}
-          </select>
-          <label className="text-xs text-blue-600 border border-blue-200 rounded px-2 py-1 cursor-pointer hover:bg-blue-50 whitespace-nowrap">
-            Adjuntar
-            <input
-              type="file"
-              accept={ACCEPT_ARCHIVOS}
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) onSubir(tipoNuevo, f);
-                e.target.value = '';
-              }}
-            />
-          </label>
-        </div>
-      )}
+    <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 items-center min-w-[240px]">
+      {TIPOS_ARCHIVO.map((tipo) => {
+        const delTipo = archivos.filter((a) => a.tipo === tipo);
+        const puedeSubir = puedeEscribir && onSubir;
+        return (
+          <div key={tipo} className="contents">
+            <span className="text-sm text-gray-600 whitespace-nowrap">{ETIQUETA_TIPO[tipo]}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {delTipo.map((a, i) => (
+                <span key={a.id} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onAbrir?.(a.id)}
+                    title={a.nombreOriginal}
+                    className="text-blue-600 hover:text-blue-800 hover:underline text-sm"
+                  >
+                    {delTipo.length > 1 ? `Ver ${i + 1}` : 'Ver'}
+                  </button>
+                  {puedeEscribir && onEliminar && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm(`¿Quitar el archivo "${a.nombreOriginal}"?`)) onEliminar(a.id);
+                      }}
+                      className="text-gray-400 hover:text-red-600 text-sm"
+                      aria-label={`Quitar ${a.nombreOriginal}`}
+                    >
+                      ×
+                    </button>
+                  )}
+                </span>
+              ))}
+              {delTipo.length === 0 && puedeSubir === false && (
+                <span className="text-gray-400 text-sm">—</span>
+              )}
+              {puedeSubir && (
+                <label
+                  className="text-xs text-blue-600 border border-blue-200 rounded px-2 py-0.5 cursor-pointer hover:bg-blue-50 whitespace-nowrap"
+                  title={`Subir ${ETIQUETA_TIPO[tipo]}`}
+                >
+                  {delTipo.length === 0 ? 'Subir' : '+'}
+                  <input
+                    type="file"
+                    accept={ACCEPT_ARCHIVOS}
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) onSubir(tipo, f);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -477,7 +474,7 @@ export default function ListadoDocumentacionPersonal({
                 <td className="px-3 py-2 align-top">
                   <ArchivosCelda
                     archivos={archivosPorFila[index] ?? []}
-                    editando={editando}
+                    puedeEscribir={canWritePersonal()}
                     onAbrir={onAbrirArchivo}
                     onSubir={onSubirArchivo ? (tipo, file) => onSubirArchivo(index, tipo, file) : undefined}
                     onEliminar={onEliminarArchivo}
