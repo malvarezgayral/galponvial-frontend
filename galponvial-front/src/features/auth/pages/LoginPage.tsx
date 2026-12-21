@@ -61,7 +61,10 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-[#E3F2FD] to-[#B3E5FC]">
+    <div
+      className="flex items-center justify-center min-h-screen bg-cover bg-center bg-no-repeat bg-[#B3E5FC]"
+      style={{ backgroundImage: "url('/camino_horqueta.jpg')" }}
+    >
       <div className="w-full max-w-md px-6">
         {/* Card Container */}
         <div className="bg-white rounded-lg shadow-lg p-8">
