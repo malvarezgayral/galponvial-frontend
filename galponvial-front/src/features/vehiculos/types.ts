@@ -10,6 +10,7 @@ export interface InfoAdicional {
   licencia_categoria: string;
   licencia_clase: string;
   licencia_vencimiento: string;
+  observaciones?: string | null;
   color: string;
   seguro_empresa: string;
   poliza: string;

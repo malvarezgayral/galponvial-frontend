@@ -61,6 +61,7 @@ const transformVehiculoPayload = (
       licencia_categoria: vehiculo.infoAdicional.licencia_categoria,
       licencia_clase: vehiculo.infoAdicional.licencia_clase,
       licencia_vencimiento: vehiculo.infoAdicional.licencia_vencimiento,
+      observaciones: vehiculo.infoAdicional.observaciones,
       color: vehiculo.infoAdicional.color,
       seguro_empresa: vehiculo.infoAdicional.seguro_empresa,
       poliza: vehiculo.infoAdicional.poliza,

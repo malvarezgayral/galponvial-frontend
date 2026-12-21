@@ -78,6 +78,7 @@ export const EditVehiculoModal: React.FC<EditVehiculoModalProps> = ({
             licencia_categoria: vehiculo.infoAdicional.licencia_categoria ?? '',
             licencia_clase: vehiculo.infoAdicional.licencia_clase ?? '',
             licencia_vencimiento: vehiculo.infoAdicional.licencia_vencimiento ?? '',
+            observaciones: vehiculo.infoAdicional.observaciones ?? '',
           licencia_conductor: vehiculo.infoAdicional.licencia_conductor,
           color: vehiculo.infoAdicional.color,
           seguro_empresa: 'Provincia Seguros',
@@ -192,6 +193,7 @@ export const EditVehiculoModal: React.FC<EditVehiculoModalProps> = ({
             licencia_categoria: prev.infoAdicional?.licencia_categoria ?? '',
             licencia_clase: prev.infoAdicional?.licencia_clase ?? '',
             licencia_vencimiento: prev.infoAdicional?.licencia_vencimiento ?? '',
+            observaciones: prev.infoAdicional?.observaciones ?? '',
           licencia_conductor: prev.infoAdicional?.licencia_conductor ?? '',
           color: prev.infoAdicional?.color ?? '',
           seguro_empresa: prev.infoAdicional?.seguro_empresa ?? '',
@@ -625,6 +627,23 @@ export const EditVehiculoModal: React.FC<EditVehiculoModalProps> = ({
                   </select>
                   {fieldErrors['infoAdicional.jurisdiccion'] && <p className="text-red-500 text-sm mt-1">{fieldErrors['infoAdicional.jurisdiccion']}</p>}
                 </div>
+              </div>
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Observaciones
+                </label>
+                <textarea
+                  rows={3}
+                  value={formData.infoAdicional?.observaciones || ''}
+                  onChange={(e) =>
+                    handleInputChange('observaciones', e.target.value, true, 'observaciones')
+                  }
+                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                    fieldErrors['infoAdicional.observaciones'] ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
+                  }`}
+                  disabled={loading}
+                />
+                {fieldErrors['infoAdicional.observaciones'] && <p className="text-red-500 text-sm mt-1">{fieldErrors['infoAdicional.observaciones']}</p>}
               </div>
             </div>
 

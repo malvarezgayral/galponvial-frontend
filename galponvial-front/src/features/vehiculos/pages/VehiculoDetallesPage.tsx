@@ -402,6 +402,11 @@ const VehiculoDetallesPage: React.FC = () => {
           </div>
 
           <div>
+            <span className="text-gray-600 font-medium block mb-2">Observaciones</span>
+            <p className="text-gray-900 font-semibold whitespace-pre-wrap">{vehiculo.infoAdicional?.observaciones || "Sin info"}</p>
+          </div>
+
+          <div>
             <span className="text-gray-600 font-medium block mb-2">Empresa de Seguros</span>
             <p className="text-gray-900 font-semibold">{vehiculo.infoAdicional?.seguro_empresa || "Sin info"}</p>
           </div>

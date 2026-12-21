@@ -126,6 +126,7 @@ const ETIQUETAS_VEHICULO: Record<string, string> = {
   licencia_categoria: 'Categoría',
   licencia_clase: 'Clase',
   licencia_vencimiento: 'Fecha de vencimiento',
+  observaciones: 'Observaciones',
   color: 'Color',
   seguro_empresa: 'Empresa de Seguros',
   poliza: 'Número de Póliza',

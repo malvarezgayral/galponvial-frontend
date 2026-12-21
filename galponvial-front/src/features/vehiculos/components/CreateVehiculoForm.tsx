@@ -25,6 +25,7 @@ const INITIAL_FORM_STATE: CreateVehiculoPayload = {
     licencia_categoria: "",
     licencia_clase: "",
     licencia_vencimiento: "",
+    observaciones: "",
     color: "",
     seguro_empresa: "Provincia Seguros",
     poliza: "",
@@ -88,7 +89,7 @@ export const CreateVehiculoForm: React.FC<CreateVehiculoFormProps> = ({
    * Handle input changes for additional info fields
    */
   const handleAdditionalInfoChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
     field: keyof CreateVehiculoPayload["infoAdicional"],
   ) => {
     const { value } = e.target;
@@ -915,6 +916,33 @@ export const CreateVehiculoForm: React.FC<CreateVehiculoFormProps> = ({
               {fieldErrors["infoAdicional.licencia_vencimiento"] && (
                 <p className="text-red-500 text-sm mt-1">
                   {fieldErrors["infoAdicional.licencia_vencimiento"]}
+                </p>
+              )}
+            </div>
+
+            {/* Observaciones */}
+            <div>
+              <label
+                htmlFor="observaciones"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Observaciones
+              </label>
+              <textarea
+                id="observaciones"
+                rows={3}
+                placeholder="Ej: Comentarios sobre el vehículo"
+                value={formData.infoAdicional.observaciones ?? ""}
+                onChange={(e) => handleAdditionalInfoChange(e, "observaciones")}
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                  fieldErrors["infoAdicional.observaciones"]
+                    ? "border-red-500 focus:ring-red-500"
+                    : "border-gray-300 focus:ring-blue-500"
+                }`}
+              />
+              {fieldErrors["infoAdicional.observaciones"] && (
+                <p className="text-red-500 text-sm mt-1">
+                  {fieldErrors["infoAdicional.observaciones"]}
                 </p>
               )}
             </div>
