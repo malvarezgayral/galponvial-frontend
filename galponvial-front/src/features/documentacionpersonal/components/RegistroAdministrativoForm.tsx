@@ -1,3 +1,4 @@
+import { calcularAntiguedad } from '../utils/antiguedad';
 import { useJurisdicciones, dependenciasPorNombre } from "@/shared/hooks/useJurisdicciones";
 import { useState, useId } from "react";
 
@@ -415,7 +416,8 @@ export default function RegistroAdministrativoForm({
           <label className="text-sm font-medium text-gray-700">Antigüedad</label>
           <input
             type="text"
-            value={form.antiguedad}
+            value={calcularAntiguedad(form.fechaIngreso, form.antiguedad)}
+            readOnly={!!form.fechaIngreso}
             onChange={(e) => updateField("antiguedad", e.target.value)}
             className="border border-gray-300 rounded px-3 py-2 text-base"
           />
