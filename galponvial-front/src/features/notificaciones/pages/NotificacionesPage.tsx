@@ -151,7 +151,7 @@ export default function NotificacionesPage() {
                   .finally(() => window.dispatchEvent(new Event(REFRESCAR_NO_LEIDAS)));
               }}
               className={`px-6 py-2 rounded-md font-medium transition-colors whitespace-nowrap ${
-                tab === t.key ? "bg-blue-600 text-white shadow" : "text-gray-700 hover:bg-gray-200"
+                tab === t.key ? "bg-blue-600 text-white shadow ring-4 ring-blue-300" : "bg-blue-600 text-white hover:bg-blue-700"
               }`}
             >
               {t.label}
