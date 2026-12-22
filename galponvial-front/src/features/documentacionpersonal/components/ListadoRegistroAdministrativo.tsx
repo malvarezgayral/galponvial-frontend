@@ -1,3 +1,4 @@
+import { calcularAntiguedad } from '../utils/antiguedad';
 import { useState } from 'react';
 import { useJurisdicciones, dependenciasPorNombre } from '@/shared/hooks/useJurisdicciones';
 import { TIPO_CARGO_OPTIONS, type RegistroAdministrativoFormData } from './RegistroAdministrativoForm';
@@ -439,12 +440,13 @@ export default function ListadoRegistroAdministrativo({
                   {editando ? (
                     <input
                       type="text"
-                      value={fila.antiguedad}
+                      value={calcularAntiguedad(fila.fechaIngreso, fila.antiguedad)}
+                      readOnly={!!fila.fechaIngreso}
                       onChange={(e) => updateBorrador('antiguedad', e.target.value)}
                       className={inputClass}
                     />
                   ) : (
-                    r.antiguedad || '—'
+                    calcularAntiguedad(r.fechaIngreso, r.antiguedad) || '—'
                   )}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap">
