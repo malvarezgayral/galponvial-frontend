@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLogin } from '../hooks/useLogin';
 import { loginValidationSchema, type LoginFormValues } from '../validationSchema';
 import { Button } from '@/shared/ui/Button';
+import { FondoCarrusel } from '../components/FondoCarrusel';
 
 /**
  * Login page component
@@ -62,10 +63,10 @@ const LoginPage: React.FC = () => {
 
   return (
     <div
-      className="flex items-center justify-center min-h-screen bg-cover bg-center bg-no-repeat bg-[#B3E5FC]"
-      style={{ backgroundImage: "url('/camino_horqueta.jpg')" }}
+      className="relative overflow-hidden flex items-center justify-center min-h-screen bg-[#B3E5FC]"
     >
-      <div className="w-full max-w-md px-6">
+      <FondoCarrusel />
+      <div className="relative w-full max-w-md px-6">
         {/* Card Container */}
         <div className="bg-white rounded-lg shadow-lg p-8">
           {/* Form Title */}
