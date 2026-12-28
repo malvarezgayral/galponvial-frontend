@@ -41,6 +41,7 @@ const Navbar = () => {
     { name: "Notificaciones", href: ROUTES.notificaciones, roles: ["admin", "superadmin"] },
     { name: "Privado", href: ROUTES.privado, roles: ["admin", "superadmin"] },
     { name: "Gestión", href: ROUTES.gestion, roles: ["admin", "superadmin"], requiresGestion: true },
+    { name: "Galería", href: ROUTES.galeria },
     { name: "Usuarios", href: ROUTES.usuarios, roles: ["admin", "superadmin"], requiresUsuariosAccess: true },
   ];
 

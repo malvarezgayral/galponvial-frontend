@@ -9,6 +9,7 @@ import DocumentacionPersonalPage from "../features/documentacionpersonal/pages/D
 import NotificacionesPage from "../features/notificaciones/pages/NotificacionesPage";
 import PrivadoPage from "../features/privado/pages/PrivadoPage";
 import GestionPage from "../features/gestion/pages/GestionPage";
+import GaleriaPage from "../features/galeria/pages/GaleriaPage";
 import { createBrowserRouter } from "react-router-dom";
 import { ROUTES } from "./routes";
 import UsuariosProtectedRoute from "./components/UsuariosProtectedRoute";
@@ -85,6 +86,7 @@ export const router = createBrowserRouter([
      { path: ROUTES.notificaciones, element: <AdminProtectedRoute><NotificacionesPage /></AdminProtectedRoute> },
       { path: ROUTES.privado, element: <AdminProtectedRoute><PrivadoPage /></AdminProtectedRoute> },
       { path: ROUTES.gestion, element: <GestionProtectedRoute><GestionPage /></GestionProtectedRoute> },
+      { path: ROUTES.galeria, element: <ProtectedRoute><GaleriaPage /></ProtectedRoute> },
     ],
   },
 ]);
