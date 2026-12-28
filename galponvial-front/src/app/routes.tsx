@@ -22,5 +22,6 @@ export const ROUTES = {
   notificaciones: "/notificaciones",
   privado: "/privado",
   gestion: "/gestion",
+  galeria: "/galeria",
   
 } as const;
