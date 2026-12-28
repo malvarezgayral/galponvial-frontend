@@ -7,7 +7,7 @@ const FOTOS = [
   { src: '/fondo-3.jpg', posicion: 'center 55%' },
   { src: '/fondo-4.jpg', posicion: 'center 60%' },
 ];
-const DURACION_MS = 6000;
+const DURACION_MS = 4000;
 
 export function FondoCarrusel() {
   const [actual, setActual] = useState(0);
