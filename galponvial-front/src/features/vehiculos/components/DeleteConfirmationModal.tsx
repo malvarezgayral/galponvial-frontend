@@ -27,7 +27,7 @@ export const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = (
 
         <p className="text-gray-600 mb-6">
           ¿Estás seguro de que deseas eliminar el vehículo{' '}
-          <span className="font-semibold">"{vehiculoNombre}"</span>? Esta acción no se puede deshacer.
+          <span className="font-semibold">"{vehiculoNombre}"</span>? Se borran definitivamente el vehículo y todo su historial: cargas de combustible, reparaciones, services, lubricantes, filtros, incidentes, asignaciones e imágenes. Esta acción no se puede deshacer.
         </p>
 
         <div className="flex gap-4">
