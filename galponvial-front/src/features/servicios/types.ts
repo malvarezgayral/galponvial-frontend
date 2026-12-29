@@ -21,6 +21,7 @@ export const TipoServicio = {
 export interface CombustibleCargaRequest {
   fecha_carga: string;
   despachante?: string;
+  destino?: string;
   tipo_combustible: string;
   Galpón_Vial: string;       // ← agregar esta línea
   km_actual?: number | null;
@@ -47,6 +48,7 @@ export interface VehiculoInfo {
 export interface CombustibleCargaResponse {
   fecha_carga: string;
   despachante?: string;
+  destino?: string | null;
   km_actual?: number | null;
   cant_combustible_despachado: number;
   chofer: string;

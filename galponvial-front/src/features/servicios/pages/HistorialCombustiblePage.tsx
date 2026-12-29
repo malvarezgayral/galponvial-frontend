@@ -163,7 +163,8 @@ const HistorialCombustiblePage = () => {
                   <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Tipo combustible</th>
                   <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Galpón Vial</th>
                   <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">KM actual</th>
-                  <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Cant. despachada</th>
+                  <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Destino</th>
+                  <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Litros</th>
                 </tr>
               </thead>
               <tbody>
@@ -179,12 +180,13 @@ const HistorialCombustiblePage = () => {
                     <td className="px-3 py-2 whitespace-nowrap">{c.tipo_combustible || '—'}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{c.Galpón_Vial || '—'}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{c.km_actual ?? '—'}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">{c.destino || '—'}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{c.cant_combustible_despachado}</td>
                   </tr>
                 ))}
                 {cargasFiltradas.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="px-3 py-6 text-center text-gray-400">
+                    <td colSpan={10} className="px-3 py-6 text-center text-gray-400">
                       No se encontraron cargas de combustible con los filtros aplicados.
                     </td>
                   </tr>

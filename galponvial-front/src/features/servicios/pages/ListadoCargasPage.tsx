@@ -134,7 +134,8 @@ const ListadoCargasPage = () => {
                   <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Tipo combustible</th>
                   <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Galpón Vial</th>
                   <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">KM actual</th>
-                  <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Cant. despachada</th>
+                  <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Destino</th>
+                  <th className="text-left px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Litros</th>
                   <th className="text-right px-3 py-2 font-medium text-gray-600 whitespace-nowrap">Acciones</th>
                 </tr>
               </thead>
@@ -243,6 +244,13 @@ const ListadoCargasPage = () => {
                           />
                         ) : (
                           c.km_actual ?? '—'
+                        )}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        {editando ? (
+                          <input type="text" value={fila.destino || ''} onChange={(e) => updateBorrador('destino', e.target.value)} className={inputClass} />
+                        ) : (
+                          c.destino || '—'
                         )}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">

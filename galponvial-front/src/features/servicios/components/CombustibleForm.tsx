@@ -19,6 +19,7 @@ export const CombustibleForm: React.FC<CombustibleFormProps> = ({
   const [formData, setFormData] = useState<CombustibleCargaRequest>({
     fecha_carga: todayString,
     despachante: '',
+    destino: '',
     tipo_combustible: '',
     Galpón_Vial: '',
     km_actual: 0,
@@ -32,6 +33,12 @@ export const CombustibleForm: React.FC<CombustibleFormProps> = ({
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successData, setSuccessData] = useState<CombustibleCargaResponse | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
+
+  const esNafta = formData.tipo_combustible.startsWith('Nafta');
+  const cambiarLitros = (paso: number) => {
+    setFormData((prev) => ({ ...prev, cant_combustible_despachado: Math.max(0, (Number(prev.cant_combustible_despachado) || 0) + paso) }));
+    setErrors((prev) => ({ ...prev, cant_combustible_despachado: '' }));
+  };
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -47,6 +54,10 @@ export const CombustibleForm: React.FC<CombustibleFormProps> = ({
 
     if (!formData.tipo_combustible || formData.tipo_combustible.trim() === '') {
       newErrors.tipo_combustible = 'El tipo de combustible es obligatorio';
+    }
+
+    if (esNafta && !formData.destino?.trim()) {
+      newErrors.destino = 'El destino es obligatorio';
     }
 
     if (!formData.cant_combustible_despachado || formData.cant_combustible_despachado <= 0) {
@@ -93,7 +104,8 @@ export const CombustibleForm: React.FC<CombustibleFormProps> = ({
     setLoading(true);
 
     try {
-      const { km_actual, ...resto } = formData;
+      const { km_actual, destino, ...datos } = formData;
+      const resto = esNafta ? { ...datos, destino: destino?.trim() } : datos;
       const payload = km_actual && km_actual > 0 ? { ...resto, km_actual } : resto;
       const response = await combustibleService.crearCarga(vehiculoId, payload);
       setSuccessData(response);
@@ -123,6 +135,7 @@ export const CombustibleForm: React.FC<CombustibleFormProps> = ({
     setFormData({
       fecha_carga: todayString,
       despachante: '',
+      destino: '',
       tipo_combustible: '',
       Galpón_Vial: '',
       km_actual: 0,
@@ -252,6 +265,7 @@ export const CombustibleForm: React.FC<CombustibleFormProps> = ({
               <option value="">Seleccione un tipo...</option>
               <option value="Diesel">Diesel</option>
               <option value="Diesel Premium">Diesel Premium</option>
+              <option value="Nafta">Nafta</option>
               <option value="Nafta Súper">Nafta Súper</option>
               <option value="Nafta Premium">Nafta Premium</option>
               <option value="GNC">GNC</option>
@@ -261,6 +275,26 @@ export const CombustibleForm: React.FC<CombustibleFormProps> = ({
               <p className="text-red-500 text-sm mt-1">{errors.tipo_combustible}</p>
             )}
           </div>
+
+          {/* Naftas: destino y litros */}
+          {esNafta && (
+            <>
+              <div>
+                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">Destino *</label>
+                <input type="text" name="destino" maxLength={150} value={formData.destino || ''} onChange={handleChange} placeholder="Escribí el destino" className={inputClass('destino')} />
+                {errors.destino && <p className="text-red-500 text-sm mt-1">{errors.destino}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">Litros *</label>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => cambiarLitros(-1)} aria-label="Restar un litro" className="w-14 border border-[var(--color-border-light)] rounded-lg text-2xl cursor-pointer">−</button>
+                  <input type="number" name="cant_combustible_despachado" value={formData.cant_combustible_despachado || ''} onChange={handleChange} placeholder="0" min="0" step="any" className={`${inputClass('cant_combustible_despachado')} text-center`} />
+                  <button type="button" onClick={() => cambiarLitros(1)} aria-label="Sumar un litro" className="w-14 border border-[var(--color-border-light)] rounded-lg text-2xl cursor-pointer">+</button>
+                </div>
+                {errors.cant_combustible_despachado && <p className="text-red-500 text-sm mt-1">{errors.cant_combustible_despachado}</p>}
+              </div>
+            </>
+          )}
 
           {/* Galpón Vial */}
           <div>
@@ -303,24 +337,26 @@ export const CombustibleForm: React.FC<CombustibleFormProps> = ({
           </div>
 
           {/* Cantidad de combustible despachado */}
-          <div>
-            <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-              Cantidad de combustible despachado (litros) *
-            </label>
-            <input
-              type="number"
-              name="cant_combustible_despachado"
-              value={formData.cant_combustible_despachado || ''}
-              onChange={handleChange}
-              placeholder="0.00"
-              min="0"
-              step="0.01"
-              className={inputClass('cant_combustible_despachado')}
-            />
-            {errors.cant_combustible_despachado && (
-              <p className="text-red-500 text-sm mt-1">{errors.cant_combustible_despachado}</p>
-            )}
-          </div>
+          {!esNafta && (
+            <div>
+              <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
+                Cantidad de combustible despachado (litros) *
+              </label>
+              <input
+                type="number"
+                name="cant_combustible_despachado"
+                value={formData.cant_combustible_despachado || ''}
+                onChange={handleChange}
+                placeholder="0.00"
+                min="0"
+                step="0.01"
+                className={inputClass('cant_combustible_despachado')}
+              />
+              {errors.cant_combustible_despachado && (
+                <p className="text-red-500 text-sm mt-1">{errors.cant_combustible_despachado}</p>
+              )}
+            </div>
+          )}
 
           {/* Botones */}
           <div className="flex gap-4 pt-6">

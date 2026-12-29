@@ -20,6 +20,7 @@ const filtrosVacios: CombustibleHistorialFiltros = {
 const TIPOS_COMBUSTIBLE = [
   'Diesel',
   'Diesel Premium',
+  'Nafta',
   'Nafta Súper',
   'Nafta Premium',
   'GNC',
