@@ -13,7 +13,7 @@ interface AsignarFormProps {
 
 /**
  * Formulario para asignar un vehículo a un chofer.
- * Los choferes salen del Registro Administrativo (Tipo de cargo "Chofer Vial", con DNI),
+ * Los choferes salen del Registro Administrativo (Tipo de cargo "Chofer" o "Chofer Vial", con DNI),
  * tengan o no usuario del sistema.
  */
 export const AsignarForm: React.FC<AsignarFormProps> = ({ onAsignarClick }) => {
@@ -181,8 +181,8 @@ export const AsignarForm: React.FC<AsignarFormProps> = ({ onAsignarClick }) => {
             <p className="mt-2 text-xs text-gray-500">
               {choferes.length === 0
                 ? (errorChoferes ??
-                  'No hay choferes cargados. Cargá el Tipo de cargo "Chofer Vial" con DNI en Agregar Registro Administrativo.')
-                : 'Choferes del Registro Administrativo (Tipo de cargo "Chofer Vial").'}
+                  'No hay choferes cargados. Cargá el Tipo de cargo "Chofer" o "Chofer Vial" con DNI en Agregar Registro Administrativo.')
+                : 'Choferes del Registro Administrativo (Tipo de cargo "Chofer" o "Chofer Vial").'}
             </p>
           )}
 
