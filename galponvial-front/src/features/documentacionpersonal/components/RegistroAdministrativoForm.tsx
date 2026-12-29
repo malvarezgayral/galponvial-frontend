@@ -10,7 +10,19 @@ const MAX_FILE_SIZE_MB = 10;
 const ESTUDIOS_OPTIONS = ["Primario", "Secundario", "Terciario", "Universitario"];
 const TIPO_DNI_OPTIONS = ["DNI", "LC", "LE"];
 
-export const TIPO_CARGO_OPTIONS: string[] = ["Chofer"];
+export const TIPO_CARGO_OPTIONS: string[] = [
+  "Asesoramiento de Caminos Rurales",
+  "Chofer Vial",
+  "Despachante",
+  "Despachante-Mantenimiento",
+  "Gestor de Proveedores",
+  "Maquinista Retro Excavadora",
+  "Maquinista Vial",
+  "Mecánico Automotores",
+  "Mecánico Vial",
+  "Pintor Automotores",
+  "Sereno",
+];
 
 interface HistorialAcademicoSalud {
   estudiosAlcanzados: string;
