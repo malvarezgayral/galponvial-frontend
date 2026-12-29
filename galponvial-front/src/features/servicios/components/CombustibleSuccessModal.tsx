@@ -98,6 +98,12 @@ export const CombustibleSuccessModal: React.FC<CombustibleSuccessModalProps> = (
                   {data.km_actual != null ? data.km_actual.toLocaleString('es-ES') : '—'}
                 </span>
               </div>
+              {data.destino && (
+                <div className="flex justify-between">
+                  <span className="text-[var(--color-text-secondary)]">Destino:</span>
+                  <span className="font-medium text-[var(--color-text-primary)]">{data.destino}</span>
+                </div>
+              )}
               {data.despachante && (
                 <div className="flex justify-between">
                   <span className="text-[var(--color-text-secondary)]">Despachante:</span>
