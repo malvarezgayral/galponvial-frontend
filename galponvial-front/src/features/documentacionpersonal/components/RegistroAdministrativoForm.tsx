@@ -12,6 +12,7 @@ const TIPO_DNI_OPTIONS = ["DNI", "LC", "LE"];
 
 export const TIPO_CARGO_OPTIONS: string[] = [
   "Asesoramiento de Caminos Rurales",
+  "Chofer",
   "Chofer Vial",
   "Despachante",
   "Despachante-Mantenimiento",
